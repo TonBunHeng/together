@@ -22,6 +22,7 @@ import { Pond } from "./components/Pond";
 import { Gallery } from "./components/Gallery";
 import { Venue } from "./components/Venue";
 import { Gift } from "./components/Gift";
+import { Wishes } from "./components/Wishes";
 import { Finale } from "./components/Finale";
 import { Lightbox } from "./components/Lightbox";
 import { Petals } from "./components/Petals";
@@ -317,6 +318,7 @@ export function App() {
         <Gallery t={t} onOpenLightbox={handleOpenLightbox} />
         <Venue wedding={weddingData} t={t} lang={lang} />
         <Gift wedding={weddingData} t={t} lang={lang} />
+        <Wishes t={t} />
         <Finale
           wedding={weddingData}
           t={t}

@@ -340,6 +340,54 @@
 .share--save:is(:hover, :focus-visible) { background: var(--blush); border-color: #d3a02c; }
 .share--save i { background: var(--crimson-800); color: #ffe59a; }
 
+/* Wishes */
+.wishes-chapter { padding-top: clamp(2rem, 5vh, 4rem); }
+.wishes-chapter .display { font-size: clamp(1.5rem, 4.4vw, 2.9rem); line-height: 1.7; white-space: pre-line; }
+.wishbox { z-index: 51; width: min(600px, 100%); margin-inline: auto; padding: clamp(2.2rem, 6vw, 3.2rem) clamp(1.5rem, 6vw, 3rem); box-shadow: 0 16px 40px #3a090c33; text-align: start; }
+.wishbox .field > label { color: var(--crimson-800); font-size: .95rem; }
+.wishbox .input { padding: .7rem .9rem; border: 1px solid #d3a02c99; border-radius: 8px; background: #fffdf8; color: var(--ink); font-size: 1rem; line-height: 1.7; }
+.wishbox .input:focus { border-color: var(--crimson-700); background: #fff; box-shadow: 0 0 0 3px #e6b83f59; }
+.wishbox .input[aria-invalid="true"] { border-color: var(--crimson-500); }
+.wishbox .input::placeholder { color: #4c14168c; }
+.wishbox textarea.input { min-height: 140px; }
+.wishbox__trap { position: absolute; left: -9999px; }
+.wishbox .wishbox__send { display: flex; justify-content: center; width: 100%; min-height: 50px; border-color: #e6b83f; background: var(--crimson-800); color: #ffe59a; font-size: 1rem; }
+.wishbox__send i { display: grid; }
+.wishbox__send:disabled { opacity: .7; }
+.wishbox__status { min-height: 3.4em; margin: 1rem 0 0; color: var(--crimson-700); text-align: center; font-size: .92rem; line-height: 1.7; }
+.wishbox form.is-sent { visibility: hidden; }
+.kids { position: relative; z-index: 50; width: clamp(170px, 44vw, 230px); margin: 0 auto -3px; }
+.kids__couple { aspect-ratio: 1270 / 1239; cursor: pointer; }
+.kids__sway, .kids__breathe { width: 100%; height: 100%; transform-origin: 50% 98.6%; }
+.kids__sway { will-change: rotate; animation: kids-sway 1.8s ease-in-out infinite alternate; }
+.kids__breathe { position: relative; will-change: scale; animation: kids-breathe 1.8s ease-in-out infinite alternate; }
+.kids__pose, .kids__pose > * { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
+.kids__arm--boy { transform-origin: 15.1% 47.2%; will-change: rotate; animation: kids-wave-boy .4s ease-in-out infinite alternate; }
+.kids__arm--girl { transform-origin: 89.4% 51.7%; will-change: rotate; animation: kids-wave-girl .44s ease-in-out infinite alternate; }
+/* The greeting lies on top of the wave, so the couple stay solid while one fades into the other */
+.kids__pose { transition: opacity .35s ease-out; }
+.kids__pose--greet, .kids.is-greeting .kids__pose--wave { opacity: 0; }
+.kids.is-greeting .kids__pose--greet { opacity: 1; }
+.kids.is-greeting .kids__pose--wave, .kids:not(.is-greeting) .kids__pose--greet { transition-delay: .15s; }
+.kids__blink { opacity: 0; will-change: opacity; animation: kids-blink 4.4s linear infinite; }
+.kids__blink--girl { animation-duration: 5.3s; animation-delay: -2s; }
+.kids__blink ellipse { fill: #fecdb9; }
+.kids__blink path { fill: none; stroke: #43302f; stroke-width: 9; stroke-linecap: round; }
+.kids__heart { position: absolute; z-index: -1; left: calc(50% - 14px); top: 34%; width: 28px; height: 28px; pointer-events: none; }
+/* A gentle sway: the feet never leave the box */
+@keyframes kids-sway { from { rotate: -2deg; } to { rotate: 2deg; } }
+@keyframes kids-breathe { from { scale: 1 .99; } to { scale: 1 1.01; } }
+@keyframes kids-wave-boy { from { rotate: -14deg; } to { rotate: 8deg; } }
+@keyframes kids-wave-girl { from { rotate: 13deg; } to { rotate: -10deg; } }
+@keyframes kids-blink { 0%, 94% { opacity: 0; } 95.5%, 97.5% { opacity: 1; } 99%, 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .kids * { animation: none !important; } }
+.wishbox__done { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: .9rem; padding: clamp(1.8rem, 5vw, 3.2rem) clamp(1.8rem, 7vw, 3.4rem); text-align: center; line-height: 1.8; outline: none; animation: viewer-fade .5s ease-out; }
+.wishbox__done strong { color: var(--crimson-800); font-size: 1.15rem; font-weight: 500; }
+.wishbox__done strong { width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wishbox__done blockquote { max-width: 100%; overflow-wrap: anywhere; }
+.wishbox__done blockquote { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; margin: 0; padding: .2rem 1.1rem; border-inline: 2px solid #d3a02c99; white-space: pre-line; }
+.wishbox__again { padding: .6rem; border: 0; background: none; color: var(--crimson-700); font: inherit; font-size: .9rem; text-decoration: underline; text-underline-offset: .3em; cursor: pointer; }
+
 /* Thank you */
 .finale__photo { width: min(300px, 66vw); aspect-ratio: 2 / 2.9; margin: 0 auto 4.5rem; }
 .finale .display { font-size: clamp(2.6rem, 8vw, 6rem); }

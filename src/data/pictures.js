@@ -38,6 +38,13 @@ export const pictures = {
     loop: (id) => `/video/${id}-loop.mp4`,
     full: (id) => `/video/${id}.mp4`
   },
+  // The little couple on the wish box. The waving arms are separate so they can move
+  kids: {
+    wave: "/img/kids/wave.webp",
+    waveArmBoy: "/img/kids/wave-arm-boy.webp",
+    waveArmGirl: "/img/kids/wave-arm-girl.webp",
+    greet: "/img/kids/greet.webp"
+  },
   gallery: {
     folder: "/img/gallery",
     configUrl: "/img/gallery/gallery.json"

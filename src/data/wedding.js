@@ -93,6 +93,6 @@ export const weddingData = {
       }
     ]
   },
-  music: "/audio/ភ្ជាប់និស្ស័យ.m4a",
+  music: "/audio/stay_with_me.mp3",
   siteUrl: "https://together-one-pi.vercel.app"
 };

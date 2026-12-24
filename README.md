@@ -16,6 +16,8 @@ src/
 │   ├── Gallery.jsx             # វិចិត្រសាលរូបថត Masonry Grid
 │   ├── Venue.jsx               # ទីតាំង, ផែនទី Google Maps, Save to Calendar (.ics)
 │   ├── Gift.jsx                # ចំណងដៃ KHQR & ABA PAY
+│   ├── Wishes.jsx              # ប្រអប់ពាក្យជូនពរ (ផ្ញើទៅ Telegram តាម api/wish.js)
+│   ├── Kids.jsx                # តុក្កតាគូស្នេហ៍គ្រវីដៃ លើប្រអប់ពាក្យជូនពរ (សំពះពេលផ្ញើរួច)
 │   ├── Finale.jsx              # ទៀនភ្លឺ, ពាក្យអរគុណ, ចែករំលែក Telegram/FB/Messenger
 │   ├── Ornaments.jsx          # បេះដូងមកុដ, ស៊ុម arch, ផ្កាកុលាប (ពីធៀបការ)
 │   ├── Lightbox.jsx            # Viewer មើលរូបថតធំពេញអេក្រង់ (Swipe & Keyboard)
@@ -47,3 +49,13 @@ npm run dev
 # Build សម្រាប់ Production
 npm run build
 ```
+
+## 💌 ភ្ជាប់ពាក្យជូនពរទៅ Telegram
+
+1. ក្នុង Telegram បើក **@BotFather** → `/newbot` → ដាក់ឈ្មោះ និង username → ចម្លង **token**។
+2. ផ្ញើសារ `/start` ទៅ bot (ឬបន្ថែម bot ទៅក្នុង group រួចផ្ញើ `/start` ក្នុង group)។
+3. បើក `https://api.telegram.org/bot<TOKEN>/getUpdates` → ចម្លងលេខ `"chat":{"id": …}` (លេខ group ផ្តើមដោយ `-`)។
+4. ចម្លង `.env.example` ទៅជា `.env.local` រួចបំពេញ `TELEGRAM_BOT_TOKEN` និង `TELEGRAM_CHAT_ID`។
+5. លើ Vercel៖ **Project → Settings → Environment Variables** → បន្ថែមតម្លៃទាំងពីរ → **Redeploy**។
+
+⚠️ កុំដាក់ token ក្នុង code ឬ GitHub។

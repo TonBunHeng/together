@@ -1,7 +1,9 @@
 /**
  * Audio manager for sound effects & background music
- * Auto-plays wedding song (ភ្ជាប់និស្ស័យ.m4a) on open with smooth fade-in
+ * Auto-plays wedding song (stay_with_me.mp3) on open with smooth fade-in
  */
+
+const DEFAULT_SONG = "/audio/stay_with_me.mp3";
 
 let audioCtx = null;
 let masterGain = null;
@@ -164,7 +166,7 @@ function startAmbientSynth() {
 }
 
 function resolveAudioUrl(url) {
-  const raw = url || "/audio/ភ្ជាប់និស្ស័យ.m4a";
+  const raw = url || DEFAULT_SONG;
   try {
     return encodeURI(decodeURI(raw));
   } catch {
@@ -176,7 +178,7 @@ function resolveAudioUrl(url) {
  * Toggle or auto-play background music.
  * Executed synchronously inside click handler to satisfy browser autoplay policies.
  */
-export function toggleMusic(playDesired, musicUrl = "/audio/ភ្ជាប់និស្ស័យ.m4a") {
+export function toggleMusic(playDesired, musicUrl = DEFAULT_SONG) {
   getAudioContext();
 
   if (playDesired) {
@@ -188,10 +190,9 @@ export function toggleMusic(playDesired, musicUrl = "/audio/ភ្ជាប់�
       musicAudio.preload = "auto";
       musicAudio.volume = 0;
     } else {
-      const currentSrc = musicAudio.src;
-      if (!currentSrc.includes(encodeURI("ភ្ជាប់និស្ស័យ.m4a")) && currentSrc !== safeUrl) {
-        musicAudio.src = safeUrl;
-      }
+      // .src is absolute; reassigning the same song would restart it
+      const nextSrc = new URL(safeUrl, window.location.href).href;
+      if (musicAudio.src !== nextSrc) musicAudio.src = nextSrc;
     }
 
     notifyListeners(true);
