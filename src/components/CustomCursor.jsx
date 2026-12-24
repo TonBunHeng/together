@@ -41,7 +41,7 @@ export function CustomCursor({ lang }) {
       cursor.classList.toggle("is-hover", isInteractive);
 
       let text = "";
-      if (target.closest("#env")) {
+      if (target.closest(".gate:not(.is-opening) #env")) {
         text = lang === "km" ? "ចុចបើក" : "Open";
       } else if (target.closest(".pond__canvas")) {
         text = lang === "km" ? "ប៉ះទឹក" : "Touch";

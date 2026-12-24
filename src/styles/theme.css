@@ -124,7 +124,7 @@
 .e2__emboss .kb-fill, .e2__flap-border .kb-fill { fill: #d9a531; }
 .e2__emboss .kb-line { stroke: #d9a531; }
 .e2__emboss svg, .e2__flap-border svg { filter: drop-shadow(0 1px 1px #3a090c80); }
-.e2__date { --foil-grad: linear-gradient(105deg, #e6b83f, #ffe59a, #e6b83f); }
+.gate__hint { cursor: pointer; padding: .6rem; margin: -.6rem; }
 .e2__flap-logo { top: 9%; left: 34%; right: 34%; }
 .e2__card-hearts { width: 46%; }
 .e2__card .lockup { width: 62%; margin: 2% 0; }

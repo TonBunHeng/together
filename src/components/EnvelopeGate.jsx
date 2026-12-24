@@ -94,6 +94,12 @@ export function EnvelopeGate({ wedding, t, lang, onOpen, onClosed, startIntro = 
     const parts = gate.querySelectorAll(".e2__part");
 
     gate.classList.add("is-opening");
+    document.querySelector(".cursor")?.classList.remove("has-label");
+
+    // The raised card must not leave the top of the screen: lower the envelope by the overflow
+    gsap.killTweensOf(tilt);
+    const cardRect = gate.querySelector("#env-card").getBoundingClientRect();
+    const drop = Math.max(0, 24 - (cardRect.top - cardRect.height * 0.66));
 
     // Audio sfx and background music
     playSfx("paper");
@@ -124,12 +130,15 @@ export function EnvelopeGate({ wedding, t, lang, onOpen, onClosed, startIntro = 
       .to(seal, { x: "38vw", y: "60vh", rotate: 70, scale: 0.9, duration: 0.9, ease: "power2.in" }, 0.8)
       .to("#env-flap", { rotateX: 180, duration: 1.6, ease: "power2.inOut" }, 0.75)
       .to("#flap-shadow", { opacity: 0, duration: 0.7 }, 0.75)
-      .set("#env-flap", { zIndex: 1 }, 1.55)
+      // Once past upright, the open flap sits behind the card so it never covers the names
+      .set("#env-flap", { zIndex: -1, z: -2 }, 1.55)
+      .to(tilt, { y: drop, duration: 1.5, ease: "power2.inOut" }, 2.15)
       .to("#env-card", { yPercent: -66, rotate: -1.4, duration: 1.5, ease: "power2.inOut" }, 2.15)
       .to(parts, { yPercent: 7, duration: 1.5, ease: "power2.inOut" }, 2.15)
       .set("#env-card", { zIndex: 6 }, 3.6)
       .to(parts, { yPercent: 135, rotate: 3, duration: 1, ease: "power2.in" }, 3.6)
-      .to(".e2__ground", { opacity: 0, duration: 0.6 }, 3.6)
+      .to(".e2__ground, .e2__flap-back", { opacity: 0, duration: 0.6 }, 3.6)
+      .to(tilt, { y: 0, duration: 1.2, ease: "power3.inOut" }, 3.7)
       .to("#env-card", { yPercent: -20, rotate: 0, scale: 1.35, duration: 1.2, ease: "power3.inOut" }, 3.7)
       .to(".gate__dim", { opacity: 1, duration: 0.9, ease: "power1.in" }, 4.6)
       .to("#env-card", { scale: 2.4, opacity: 0, duration: 1, ease: "power2.in" }, 4.6)
@@ -174,7 +183,6 @@ export function EnvelopeGate({ wedding, t, lang, onOpen, onClosed, startIntro = 
                   <Corner position="bl" />
                   <Corner position="br" />
                 </div>
-                <div className="e2__date">{dateShort}</div>
               </div>
               <div className="e2__part e2__flapshadow" id="flap-shadow"></div>
               <div className="e2__part e2__flap" id="env-flap">
@@ -206,7 +214,7 @@ export function EnvelopeGate({ wedding, t, lang, onOpen, onClosed, startIntro = 
             </div>
           </div>
         </div>
-        <div className="gate__hint" data-t="tapSeal">{t.tapSeal}</div>
+        <div className="gate__hint" data-t="tapSeal" onClick={handleTriggerOpen}>{t.tapSeal}</div>
       </div>
       <div className="gate__dim" aria-hidden="true"></div>
     </div>
