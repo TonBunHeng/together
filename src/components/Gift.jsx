@@ -56,13 +56,16 @@ export function Gift({ wedding, t, lang }) {
               onLoad={() => ScrollTrigger.refresh()}
             />
             <figcaption>{acc.side[lang]}</figcaption>
-            <a
-              className="btn"
-              href={acc.qr}
-              download
-              style={{ marginTop: ".8rem" }}
-            >
-              {lang === "km" ? "រក្សាទុករូប QR" : "Save QR"}
+            <a className="share share--save" href={acc.qr} download>
+              <i>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M12 3.5v11.5M7.2 10.4l4.8 4.8 4.8-4.8M4.5 20h15" />
+                </svg>
+              </i>
+              <span>
+                <small>{t.saveQrSmall}</small>
+                <b>{t.saveQr}</b>
+              </span>
             </a>
           </figure>
         ))}

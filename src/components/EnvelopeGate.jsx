@@ -54,8 +54,11 @@ export function EnvelopeGate({ wedding, t, lang, onOpen, onClosed, startIntro = 
 
     // 3D tilt tracking
     gsap.set(tilt, { rotateX: 6 });
+    const tiltX = gsap.quickTo(tilt, "rotationX", { duration: 0.9, ease: "power3.out" });
+    const tiltY = gsap.quickTo(tilt, "rotationY", { duration: 0.9, ease: "power3.out" });
     const updateTilt = (nx, ny) => {
-      gsap.to(tilt, { rotateY: nx * 9, rotateX: 6 - ny * 7, duration: 0.8, ease: "power3.out", overwrite: "auto" });
+      tiltX(6 - ny * 7);
+      tiltY(nx * 9);
     };
 
     const handlePointerMove = (e) => {
@@ -96,15 +99,25 @@ export function EnvelopeGate({ wedding, t, lang, onOpen, onClosed, startIntro = 
     gate.classList.add("is-opening");
     document.querySelector(".cursor")?.classList.remove("has-label");
 
-    // The raised card must not leave the top of the screen: lower the envelope by the overflow
+    // Lower the envelope so the raised card, and the open flap where there is room, stay on screen
     gsap.killTweensOf(tilt);
     const cardRect = gate.querySelector("#env-card").getBoundingClientRect();
-    const drop = Math.max(0, 24 - (cardRect.top - cardRect.height * 0.66));
+    const envRect = gate.querySelector(".e2__back").getBoundingClientRect();
+    const cardDrop = 24 - (cardRect.top - cardRect.height * 0.66);
+    const flapDrop = 24 - (envRect.top - gate.querySelector("#env-flap").offsetHeight);
+    const room = window.innerHeight - 12 - envRect.bottom;
+    const drop = Math.max(0, cardDrop, Math.min(flapDrop, room));
 
     // Audio sfx and background music
     playSfx("paper");
     setTimeout(() => playSfx("chime"), 550);
     toggleMusic(true, wedding.music);
+
+    const throwPetals = (el, amount) => {
+      const box = el.getBoundingClientRect();
+      const detail = { x: box.left + box.width / 2, y: box.top + box.height / 2, amount };
+      window.dispatchEvent(new CustomEvent("petals:burst", { detail }));
+    };
 
     let opened = false;
     const triggerPageOpen = () => {
@@ -120,6 +133,10 @@ export function EnvelopeGate({ wedding, t, lang, onOpen, onClosed, startIntro = 
       });
     };
 
+    // The flap is shorter than the envelope; scale its percentage so they move as one
+    const envHeight = gate.querySelector(".e2__back").offsetHeight;
+    const together = (percent) => (_, part) => (percent * envHeight) / part.offsetHeight;
+
     const tl = gsap.timeline({ defaults: { ease: "power2.inOut" } });
 
     tl.to(tilt, { rotateX: 4, rotateY: 0, y: 0, duration: 0.6 }, 0)
@@ -128,18 +145,20 @@ export function EnvelopeGate({ wedding, t, lang, onOpen, onClosed, startIntro = 
       .to(seal, { scale: 1.1, y: -18, rotate: -10, duration: 0.55, ease: "power2.out" }, 0.18)
       .to(seal, { "--seal-shadow": 1, duration: 0.55 }, 0.18)
       .to(seal, { x: "38vw", y: "60vh", rotate: 70, scale: 0.9, duration: 0.9, ease: "power2.in" }, 0.8)
+      .add(() => throwPetals(seal, 14), 0.3)
       .to("#env-flap", { rotateX: 180, duration: 1.6, ease: "power2.inOut" }, 0.75)
       .to("#flap-shadow", { opacity: 0, duration: 0.7 }, 0.75)
       // Once past upright, the open flap sits behind the card so it never covers the names
       .set("#env-flap", { zIndex: -1, z: -2 }, 1.55)
-      .to(tilt, { y: drop, duration: 1.5, ease: "power2.inOut" }, 2.15)
+      .to(tilt, { y: drop, duration: 1.4, ease: "power2.inOut" }, 0.75)
       .to("#env-card", { yPercent: -66, rotate: -1.4, duration: 1.5, ease: "power2.inOut" }, 2.15)
-      .to(parts, { yPercent: 7, duration: 1.5, ease: "power2.inOut" }, 2.15)
+      .to(parts, { yPercent: together(7), duration: 1.5, ease: "power2.inOut" }, 2.15)
       .set("#env-card", { zIndex: 6 }, 3.6)
-      .to(parts, { yPercent: 135, rotate: 3, duration: 1, ease: "power2.in" }, 3.6)
+      .to(parts, { yPercent: together(135), rotate: 3, duration: 1, ease: "power2.in" }, 3.6)
       .to(".e2__ground, .e2__flap-back", { opacity: 0, duration: 0.6 }, 3.6)
       .to(tilt, { y: 0, duration: 1.2, ease: "power3.inOut" }, 3.7)
       .to("#env-card", { yPercent: -20, rotate: 0, scale: 1.35, duration: 1.2, ease: "power3.inOut" }, 3.7)
+      .add(() => throwPetals(gate.querySelector("#env-card"), 40), 4.5)
       .to(".gate__dim", { opacity: 1, duration: 0.9, ease: "power1.in" }, 4.6)
       .to("#env-card", { scale: 2.4, opacity: 0, duration: 1, ease: "power2.in" }, 4.6)
       .add(triggerPageOpen, 5.45);
@@ -196,6 +215,9 @@ export function EnvelopeGate({ wedding, t, lang, onOpen, onClosed, startIntro = 
                   </div>
                 </div>
                 <div className="e2__flap-back">
+                  <svg className="e2__flap-foil" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                    <path d={getFlapFoilPath()} transform="matrix(.93 0 0 -.93 3.5 97.5)" />
+                  </svg>
                   <div className="e2__flap-crest"><Crest /></div>
                 </div>
               </div>

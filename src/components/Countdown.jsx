@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { Divider } from "../utils/svgs";
 import { SectionEdges } from "./Ornaments";
 import { toKhmerNumber, formatDate } from "../data/i18n";
+import { revealHeading } from "../utils/motion";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
@@ -41,8 +42,8 @@ export function Countdown({ wedding, t, lang }) {
           if (el) {
             gsap.fromTo(
               el,
-              { yPercent: -18, opacity: 0.3, rotateX: 60 },
-              { yPercent: 0, opacity: 1, rotateX: 0, duration: 0.6, ease: "power2.out" }
+              { yPercent: -30, opacity: 0, rotateX: 75, transformPerspective: 600 },
+              { yPercent: 0, opacity: 1, rotateX: 0, duration: 0.7, ease: "power3.out" }
             );
           }
         }
@@ -59,6 +60,8 @@ export function Countdown({ wedding, t, lang }) {
 
   useEffect(() => {
     const ctx = gsap.context(() => {
+      revealHeading(countRef.current);
+
       // Units entrance
       gsap.from(".count__unit", {
         y: 60,
@@ -83,31 +86,19 @@ export function Countdown({ wedding, t, lang }) {
           repeat: -1
         });
 
-        let isBoosting = false;
+        // Scrolling speeds the ribbon up; it eases back once the scroll rests
+        const settle = gsap.delayedCall(0.15, () => {
+          gsap.to(tween, { timeScale: 1, duration: 1.4, ease: "power2.out", overwrite: true });
+        });
         ScrollTrigger.create({
           trigger: countRef.current,
           start: "top bottom",
           end: "bottom top",
+          onToggle: (self) => tween.paused(!self.isActive),
           onUpdate: (self) => {
-            const vel = Math.abs(self.getVelocity()) / 300;
-            if (vel > 0.2 && !isBoosting) {
-              isBoosting = true;
-              gsap.to(tween, {
-                timeScale: 1 + Math.min(4, vel),
-                duration: 0.2,
-                overwrite: true,
-                onComplete: () => {
-                  gsap.to(tween, {
-                    timeScale: 1,
-                    duration: 1.0,
-                    ease: "power2.out",
-                    onComplete: () => {
-                      isBoosting = false;
-                    }
-                  });
-                }
-              });
-            }
+            const speed = 1 + Math.min(4, Math.abs(self.getVelocity()) / 300);
+            gsap.to(tween, { timeScale: speed, duration: 0.5, ease: "power1.out", overwrite: true });
+            settle.restart(true);
           }
         });
       }

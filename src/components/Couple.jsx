@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from "react";
 import { Butterfly, Divider } from "../utils/svgs";
 import { OgeeFrame, Roses } from "./Ornaments";
 import { pictures } from "../data/pictures";
+import { revealHeading } from "../utils/motion";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
@@ -16,6 +17,8 @@ export function Couple({ wedding, t, lang }) {
 
   useEffect(() => {
     const ctx = gsap.context(() => {
+      revealHeading(coupleRef.current);
+
       const tl = gsap.timeline({
         scrollTrigger: {
           trigger: ".couple__stage",

@@ -1,14 +1,16 @@
 import React, { useEffect, useRef } from "react";
 import { CornerGroup, Lockup } from "../utils/svgs";
 import { Hearts, OgeeFrame, Roses } from "./Ornaments";
-import { initPetals } from "../utils/canvasEffects";
 import { formatDate } from "../data/i18n";
 import { pictures } from "../data/pictures";
 import { smoothScrollTo } from "../utils/scroll";
+import { prefersReducedMotion } from "../utils/motion";
 import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+gsap.registerPlugin(ScrollTrigger);
 
 export function HeroCover({ wedding, t, lang, isGateOpen }) {
-  const embersRef = useRef(null);
   const heroRef = useRef(null);
 
   const dateObj = formatDate(wedding.date, lang);
@@ -18,7 +20,7 @@ export function HeroCover({ wedding, t, lang, isGateOpen }) {
   // 0. Pre-initialize hidden states so there is zero pop/flash while covered
   useEffect(() => {
     const ctx = gsap.context(() => {
-      gsap.set("#hero-media img", { scale: 1 });
+      gsap.set("#hero-media img", { scale: 1.16 });
       gsap.set(".cover__corners .kbach-corner", { opacity: 0, scale: 0.6 });
       gsap.set(".cover__crest", { opacity: 0, y: 20 });
       gsap.set(".cover__kicker", { opacity: 0, y: 16 });
@@ -39,16 +41,13 @@ export function HeroCover({ wedding, t, lang, isGateOpen }) {
   useEffect(() => {
     if (!isGateOpen) return;
 
-    let embersInstance = null;
-    if (embersRef.current) {
-      embersInstance = initPetals(embersRef.current, { count: 22 });
-    }
-
     const ctx = gsap.context(() => {
       // 1. Reveal Timeline
       const tl = gsap.timeline({ defaults: { ease: "power2.out" } });
 
-      tl.to(".cover__corners .kbach-corner", { opacity: 1, scale: 1, duration: 1.4, stagger: 0.08 }, 0)
+      // The picture settles back while the gate fades
+      tl.to("#hero-media img", { scale: 1, duration: 3, ease: "power3.out" }, 0)
+        .to(".cover__corners .kbach-corner", { opacity: 1, scale: 1, duration: 1.4, stagger: 0.08 }, 0)
         .to(".cover__crest", { opacity: 1, y: 0, duration: 1.2 }, 0.15)
         .to(".cover__kicker", { opacity: 1, y: 0, duration: 1 }, 0.3);
 
@@ -84,6 +83,16 @@ export function HeroCover({ wedding, t, lang, isGateOpen }) {
         .to(".cover__chips .chip-d", { opacity: 1, y: 0, duration: 0.9, stagger: 0.08 }, 2.2)
         .to(".cover__lunar, .cover__venue, .cover__cue", { opacity: 1, y: 0, duration: 1, stagger: 0.1 }, 2.5);
 
+      // The words drift up and away as the cover scrolls off
+      if (!prefersReducedMotion()) {
+        gsap.to(".cover__inner", {
+          yPercent: -10,
+          opacity: 0,
+          ease: "none",
+          scrollTrigger: { trigger: heroRef.current, start: "25% top", end: "85% top", scrub: 0.4 }
+        });
+      }
+
       // Continuous subtle idle floats
       gsap.to(".cover__corners .kb-sway", {
         rotate: 2.2,
@@ -106,7 +115,6 @@ export function HeroCover({ wedding, t, lang, isGateOpen }) {
     }, heroRef);
 
     return () => {
-      if (embersInstance) embersInstance.destroy();
       ctx.revert();
     };
   }, [isGateOpen]);
@@ -123,7 +131,6 @@ export function HeroCover({ wedding, t, lang, isGateOpen }) {
         </svg>
       </div>
       <Roses />
-      <canvas ref={embersRef} className="hero__embers" id="hero-embers"></canvas>
 
       <CornerGroup className="cover__corners" />
 

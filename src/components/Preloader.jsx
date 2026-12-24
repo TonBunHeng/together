@@ -1,12 +1,15 @@
 import React, { useEffect, useState } from "react";
 import { HeartsLine } from "./Ornaments";
 import { toKhmerNumber } from "../data/i18n";
+import { warmUpAudio } from "../utils/audio";
 import gsap from "gsap";
 
 export function Preloader({ onComplete }) {
   const [count, setCount] = useState(0);
 
   useEffect(() => {
+    warmUpAudio();
+
     const val = { n: 0 };
     const tl = gsap.timeline({
       onComplete: () => {

@@ -17,7 +17,11 @@ export function SvgDefs() {
           <path id="clip-scallop-path" d={getScallopPath(8, 10, 0.02)} />
         </clipPath>
         <clipPath id="clip-flap" clipPathUnits="objectBoundingBox">
-          <path d={getFlapClipPath(9, 0.028)} />
+          <path d={getFlapClipPath()} />
+        </clipPath>
+        {/* Same flap, tip up: how its inside looks once it is open */}
+        <clipPath id="clip-flap-open" clipPathUnits="objectBoundingBox">
+          <path d={getFlapClipPath()} transform="matrix(1 0 0 -1 0 1)" />
         </clipPath>
         <radialGradient id="wax" cx="38%" cy="32%" r="75%">
           <stop offset="0" stopColor="#e7c97a" />
@@ -329,7 +333,8 @@ export function getScallopPath(e = 8, t = 10, n = 0.02) {
   return `M${a} ${a} ${r.join(" ")} Z`;
 }
 
-export function getFlapClipPath(e = 9, t = 0.028) {
+// Negative depth: the scallops curve outward, clear of the gold leaves
+export function getFlapClipPath(e = 9, t = -0.028) {
   let n = `M0 0 L1 0 `;
   const r = (r, i, a, o) => {
     let s = Math.hypot(a - r, o - i),
@@ -349,7 +354,7 @@ export function getFlapClipPath(e = 9, t = 0.028) {
 }
 
 export function getFlapFoilPath() {
-  return getFlapClipPath(9, 0.028).replace(/-?\d*\.?\d+/g, e => cd(parseFloat(e) * 100));
+  return getFlapClipPath().replace(/-?\d*\.?\d+/g, e => cd(parseFloat(e) * 100));
 }
 
 export const PROGRAMME_ICONS = {

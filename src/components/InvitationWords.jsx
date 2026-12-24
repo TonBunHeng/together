@@ -54,6 +54,17 @@ export function InvitationWords({ wedding, t, lang }) {
           once: true
         }
       });
+
+      // ...then its lines, one after another
+      gsap.from(".words__card > *:not(.paper__corners)", {
+        y: 22,
+        opacity: 0,
+        duration: 1.1,
+        stagger: 0.12,
+        delay: 0.35,
+        ease: "power3.out",
+        scrollTrigger: { trigger: ".words__card", start: "top 80%", once: true }
+      });
     }, wordsRef);
 
     return () => ctx.revert();

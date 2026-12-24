@@ -104,9 +104,36 @@
 .lk-butterfly { display: none; }
 .preloader { background: var(--crimson-800); }
 .preloader svg { width: 190px; height: 134px; }
+.cursor__label { background: var(--crimson-800); color: #ffe59a; border: 1px solid #e6b83f; border-radius: 99px; padding: .1em .8em; line-height: 1.8; }
+.cursor { opacity: 0; }
+.cursor__glow, .cursor__point { top: 0; left: 0; will-change: transform; }
 .toast { background: var(--crimson-800); color: #ffe59a; }
-.lightbox { background: #3a090cf5; }
+.lightbox { background: #3a090cf5; z-index: 200; }
+.lb-count { pointer-events: none; }
 .lb-btn { background: var(--crimson-900); border-color: #e6b83f; color: #ffe59a; }
+
+/* --lb-shade fades the backdrop without fading the photo */
+.lightbox--photos { --lb-shade: 1; background: rgb(58 9 12 / calc(var(--lb-shade) * .96)); overflow: hidden; }
+.lightbox--photos img { max-width: none; max-height: none; height: auto; background-size: 100% 100%; will-change: transform; }
+.film-player[open] { animation: viewer-fade .45s ease-out; }
+.film-player[open] video { animation: viewer-rise .7s var(--ease-silk); }
+@keyframes viewer-fade { from { opacity: 0; } }
+@keyframes viewer-rise { from { opacity: 0; transform: translateY(28px) scale(.94); } }
+
+/* Falling petals: above every section, below the buttons and viewers */
+.petals { position: fixed; top: 0; left: 0; width: 100%; height: 100lvh; z-index: 50; pointer-events: none; }
+.petals.is-over-gate { z-index: 151; }
+/* The QR code has to stay scannable, so petals pass behind its card */
+.gift__cards { z-index: 51; }
+
+/* Movement */
+/* One layer of grain at the strength two used to have */
+.grain { opacity: .135; }
+.is-offscreen, .is-offscreen *, .is-offscreen *::before, .is-offscreen *::after { animation-play-state: paused !important; }
+/* The buttons that follow the pointer are moved by script; a CSS transition on top makes them lag */
+@media (pointer: fine) {
+  .btn:not(.rsvp-pill) { transition: color .5s var(--ease-silk), border-color .5s var(--ease-silk); }
+}
 
 /* Envelope */
 .gate::after { display: none; }
@@ -120,7 +147,10 @@
 .e2__pocket-r::before,
 .e2__pocket-b::before,
 .e2__flap-front { background-color: #a5281f; background-image: url(/img/textures/paper-cream.webp); background-blend-mode: multiply; }
-.e2__flap-back { background-color: #fbeae4; }
+.e2__flap-back { clip-path: url(#clip-flap-open); background-color: #8f1f1a; background-image: url(/img/textures/paper-cream.webp); background-blend-mode: multiply; box-shadow: none; }
+.e2__flap-back .e2__flap-foil { opacity: .9; }
+.e2__flap-crest { top: auto; bottom: 16%; width: 24%; opacity: 1; }
+.e2__flap-border { top: 4%; left: 5%; right: 5%; }
 .e2__emboss .kb-fill, .e2__flap-border .kb-fill { fill: #d9a531; }
 .e2__emboss .kb-line { stroke: #d9a531; }
 .e2__emboss svg, .e2__flap-border svg { filter: drop-shadow(0 1px 1px #3a090c80); }
@@ -142,7 +172,6 @@
 .hero.cover .hero__media { clip-path: none; }
 .hero.cover .hero__media img { filter: none; object-position: 50% 38%; }
 .hero.cover .cover__inner { z-index: 3; }
-.hero__embers { mix-blend-mode: normal; z-index: 4; }
 .cover__kicker.foil { background: none; color: var(--crimson-700); animation: none; }
 .hero__en, .cover__invite, .cover__lunar, .cover__venue, .chip-d small { text-shadow: none; }
 .hero__en { color: var(--crimson-700); }
@@ -244,6 +273,10 @@
 .wish-float { width: 58px; height: 58px; }
 
 /* Gallery */
+/* Title stays on one line at every width */
+.gallery .chapter__head { max-width: none; }
+.gallery .display { white-space: nowrap; font-size: min(var(--t-l), 8.8vw); }
+[data-lang="km"] .gallery .display { font-size: min(var(--t-l), 7.1vw); }
 .gallery__item { background: var(--blush); border-radius: 6px; }
 .gallery__item::after { border-radius: 6px; box-shadow: inset 0 0 0 2px #e6b83f80; }
 .gallery__item:hover::after, .gallery__item:focus-visible::after { box-shadow: inset 0 0 0 4px #e6b83f; }
@@ -251,6 +284,47 @@
 /* Venue */
 .venue__map { box-shadow: 0 0 0 3px #e6b83f, 0 30px 60px #3a090c80; }
 .venue__map iframe { filter: none; }
+/* Same cards as the share buttons, as wide as the map above them */
+.venue__actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .7rem; width: min(820px, 100%); margin-inline: auto; }
+.share--route i { background: #2f6fed; }
+.share--maps i { background: #1e9e4a; }
+.share--calendar i { background: var(--foil); color: var(--crimson-900); }
+.share--route[aria-pressed="true"] { border-color: #e6b83f; background: #f5efdd21; }
+@media (max-width: 760px) {
+  .venue__actions { grid-template-columns: repeat(2, minmax(0, 1fr)); width: min(460px, 100%); }
+  .share--route { grid-column: 1 / -1; }
+  .venue__actions .share { gap: .55rem; padding-inline: .7rem; }
+  .venue__actions .share b { font-size: .95rem; }
+}
+@media (max-width: 380px) {
+  .venue__actions .share { gap: .5rem; padding-inline: .6rem; }
+  .venue__actions .share i { width: 32px; height: 32px; }
+  .venue__actions .share b { font-size: .88rem; }
+}
+
+/* Live route from the guest to the house. Isolated: Leaflet's layers must stay under the controls */
+.venue__map { isolation: isolate; }
+.venue__map iframe[hidden] { display: none; }
+.live { position: absolute; inset: 0; background: var(--paper); color: var(--paper-ink); text-align: start; animation: viewer-fade .5s ease-out; }
+.live--wait { display: grid; place-items: center; padding: 1rem; text-align: center; }
+.live__map { position: absolute; inset: 0; background: #f3eadb; font-family: var(--f-kh); }
+.live .leaflet-tile-pane { filter: sepia(.22) saturate(.92); }
+.live .leaflet-bar { border: 1px solid #e6b83f; border-radius: 10px; overflow: hidden; }
+.live .leaflet-bar a { width: 38px; height: 38px; line-height: 38px; background: var(--crimson-800); color: #ffe59a; border-color: #e6b83f80; }
+.live .leaflet-bar a.leaflet-disabled { opacity: .6; }
+.live .leaflet-control-attribution { font-size: 10px; line-height: 1.5; }
+.live .leaflet-bottom { bottom: 78px; }
+.live-line { stroke-dasharray: 2 11; animation: lm-route 1.1s linear infinite; }
+.live-house svg { display: block; width: 100%; height: 100%; filter: drop-shadow(0 4px 5px #3a090c66); }
+.live-me b { position: absolute; inset: 2px; border-radius: 50%; background: #2f6fed; border: 3px solid #fff; box-shadow: 0 1px 6px #0006; }
+.live-me i { position: absolute; inset: -9px; border-radius: 50%; background: #2f6fed; animation: live-pulse 2s ease-out infinite; }
+@keyframes live-pulse { from { opacity: .5; transform: scale(.4); } to { opacity: 0; transform: scale(1.3); } }
+.live__view { position: absolute; z-index: 500; top: 10px; left: 10px; min-height: 40px; padding: .3em 1.1em; border: 1px solid #e6b83f; border-radius: 99px; background: var(--crimson-800); color: #ffe59a; font: inherit; font-size: .85rem; cursor: pointer; }
+.live__bar { position: absolute; z-index: 500; inset: auto 10px 10px; display: flex; align-items: center; justify-content: space-between; gap: .8rem; min-height: 58px; padding: .5rem .6rem .5rem 1.1rem; border: 1px solid #e6b83f; border-radius: 14px; background: #fffaf0f5; box-shadow: 0 8px 24px #3a090c40; }
+.live__text { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .7rem; font-size: .9rem; line-height: 1.5; }
+.live__text strong { font-size: 1.35rem; font-weight: 500; color: var(--crimson-800); }
+.live__go { flex: none; padding: .55em 1.2em; border-radius: 99px; background: var(--crimson-800); color: #ffe59a; font-size: .88rem; line-height: 1.6; text-decoration: none; }
+
 .lm-label { font-size: 21px; }
 [data-lang="en"] .lm-label { font-size: 21px; }
 .lm-compass text { font-family: var(--f-kh); font-size: 16px; }
@@ -261,6 +335,10 @@
 .gift { padding-top: clamp(4rem, 9vh, 7rem); }
 .gift__cards { grid-template-columns: minmax(0, 380px); justify-content: center; }
 .gift__card.paper { box-shadow: 0 16px 40px #3a090c33; padding: 2.4rem 1.8rem; }
+
+.share--save { width: fit-content; min-width: 190px; margin: 1rem auto 0; background: #fffaf0; border-color: #d3a02c99; }
+.share--save:is(:hover, :focus-visible) { background: var(--blush); border-color: #d3a02c; }
+.share--save i { background: var(--crimson-800); color: #ffe59a; }
 
 /* Thank you */
 .finale__photo { width: min(300px, 66vw); aspect-ratio: 2 / 2.9; margin: 0 auto 4.5rem; }

@@ -4,6 +4,7 @@ import gsap from "gsap";
 export function CustomCursor({ lang }) {
   const cursorRef = useRef(null);
   const glowRef = useRef(null);
+  const pointRef = useRef(null);
   const labelRef = useRef(null);
 
   useEffect(() => {
@@ -13,26 +14,32 @@ export function CustomCursor({ lang }) {
 
     const cursor = cursorRef.current;
     const glow = glowRef.current;
+    const point = pointRef.current;
     const labelEl = labelRef.current;
-    if (!cursor || !glow) return;
+    if (!cursor || !glow || !point) return;
 
-    const setX = gsap.quickTo(cursor, "x", { duration: 0.35, ease: "power3" });
-    const setY = gsap.quickTo(cursor, "y", { duration: 0.35, ease: "power3" });
-    const setGlowX = gsap.quickTo(glow, "x", { duration: 0.9, ease: "power3" });
-    const setGlowY = gsap.quickTo(glow, "y", { duration: 0.9, ease: "power3" });
+    // The dot keeps up with the pointer while the glow trails behind it
+    const setX = gsap.quickTo(point, "x", { duration: 0.18, ease: "power3" });
+    const setY = gsap.quickTo(point, "y", { duration: 0.18, ease: "power3" });
+    const setGlowX = gsap.quickTo(glow, "x", { duration: 0.7, ease: "power3" });
+    const setGlowY = gsap.quickTo(glow, "y", { duration: 0.7, ease: "power3" });
 
-    let prevX = 0;
-    let prevY = 0;
-
-    const handlePointerMove = (e) => {
-      setX(e.clientX);
-      setY(e.clientY);
-      setGlowX(prevX - e.clientX);
-      setGlowY(prevY - e.clientY);
-      prevX = e.clientX;
-      prevY = e.clientY;
-      setGlowX(0);
-      setGlowY(0);
+    let hasMoved = false;
+    const handlePointerMove = ({ clientX: x, clientY: y }) => {
+      if (!hasMoved) {
+        // Appear at the pointer instead of flying in from the corner
+        hasMoved = true;
+        setX(x, x);
+        setY(y, y);
+        setGlowX(x, x);
+        setGlowY(y, y);
+        gsap.to(cursor, { opacity: 1, duration: 0.4 });
+        return;
+      }
+      setX(x);
+      setY(y);
+      setGlowX(x);
+      setGlowY(y);
     };
 
     const handlePointerOver = (e) => {
@@ -44,7 +51,7 @@ export function CustomCursor({ lang }) {
       if (target.closest(".gate:not(.is-opening) #env")) {
         text = lang === "km" ? "ចុចបើក" : "Open";
       } else if (target.closest(".pond__canvas")) {
-        text = lang === "km" ? "ប៉ះទឹក" : "Touch";
+        text = lang === "km" ? "ផ្ញើបេះដូង" : "Send a heart";
       }
       cursor.classList.toggle("has-label", !!text);
       if (labelEl) labelEl.textContent = text;
@@ -91,8 +98,10 @@ export function CustomCursor({ lang }) {
       aria-hidden="true"
     >
       <div ref={glowRef} className="cursor__glow"></div>
-      <div className="cursor__dot"></div>
-      <div ref={labelRef} className="cursor__label"></div>
+      <div ref={pointRef} className="cursor__point">
+        <div className="cursor__dot"></div>
+        <div ref={labelRef} className="cursor__label"></div>
+      </div>
     </div>
   );
 }

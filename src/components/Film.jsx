@@ -1,8 +1,10 @@
 import React, { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Divider } from "../utils/svgs";
 import { OgeeFrame, Roses } from "./Ornaments";
 import { pictures } from "../data/pictures";
 import { toggleMusic, getIsMusicPlaying } from "../utils/audio";
+import { revealHeading } from "../utils/motion";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
@@ -27,7 +29,9 @@ function FilmPlayer({ film, t, lang, musicUrl, onClose }) {
     };
   }, [musicUrl]);
 
-  return (
+  // Rendered on <body>: inside the section it would lose its fixed position,
+  // and opening it would scroll the page to the top
+  return createPortal(
     <dialog
       ref={dialogRef}
       className="lightbox film-player"
@@ -39,7 +43,8 @@ function FilmPlayer({ film, t, lang, musicUrl, onClose }) {
       <button className="lb-btn lb-close" type="button" onClick={onClose} aria-label={t.close}>
         ✕
       </button>
-    </dialog>
+    </dialog>,
+    document.body
   );
 }
 
@@ -68,6 +73,7 @@ export function Film({ wedding, t, lang }) {
 
   useEffect(() => {
     const ctx = gsap.context(() => {
+      revealHeading(filmRef.current);
       gsap.from(".film__item", {
         y: 60,
         opacity: 0,

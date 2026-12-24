@@ -24,9 +24,11 @@ import { Venue } from "./components/Venue";
 import { Gift } from "./components/Gift";
 import { Finale } from "./components/Finale";
 import { Lightbox } from "./components/Lightbox";
+import { Petals } from "./components/Petals";
 import { CustomCursor } from "./components/CustomCursor";
 import { Toast, VineProgress, RsvpPill } from "./components/FloatingControls";
-import { settleOn, smoothScrollTo } from "./utils/scroll";
+import { smoothScrollTo, stopAt } from "./utils/scroll";
+import { pauseOffscreen } from "./utils/motion";
 
 export function App() {
   const [lang, setLang] = useState(() => {
@@ -156,6 +158,8 @@ export function App() {
     }
   }, [isGateOpen]);
 
+  useEffect(() => pauseOffscreen(document.querySelectorAll("#main > *")), []);
+
   // Lenis smooth scrolling & GSAP ScrollTrigger synchronization
   useEffect(() => {
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -179,8 +183,8 @@ export function App() {
 
     lenis.stop();
 
-    // Come to rest on the full-screen couple picture
-    const stopSettling = settleOn(lenis, document.getElementById("pond"));
+    // One scroll to the full-screen couple picture, one scroll past it
+    const releaseStop = stopAt(lenis, document.getElementById("pond"));
 
     // Intercept all in-page anchor links for silky smooth scrolling
     const handleAnchorClick = (e) => {
@@ -198,7 +202,7 @@ export function App() {
 
     return () => {
       document.removeEventListener("click", handleAnchorClick);
-      stopSettling();
+      releaseStop();
       gsap.ticker.remove(tickerCallback);
       window.__lenis = null;
       lenis.destroy();
@@ -269,7 +273,6 @@ export function App() {
     <>
       <SvgDefs />
       <OrnamentDefs />
-      <div className="grain" aria-hidden="true"></div>
 
       {/* Preloader */}
       {!isPreloaderDone && (
@@ -321,6 +324,8 @@ export function App() {
           onShowToast={showToast}
         />
       </main>
+
+      <Petals isOverGate={!isGateGone} />
 
       {/* Custom glowing cursor */}
       <CustomCursor lang={lang} />

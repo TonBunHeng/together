@@ -8,6 +8,7 @@ let masterGain = null;
 let musicAudio = null;
 let synthNodes = null;
 let isMusicPlaying = false;
+let fadeId = 0;
 const listeners = new Set();
 
 export function subscribeMusic(callback) {
@@ -25,19 +26,25 @@ function notifyListeners(playing) {
 }
 
 function getAudioContext() {
-  if (!audioCtx && typeof window !== "undefined") {
-    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-    if (AudioContextClass) {
-      audioCtx = new AudioContextClass();
-      masterGain = audioCtx.createGain();
-      masterGain.gain.value = 0.8;
-      masterGain.connect(audioCtx.destination);
-    }
-  }
+  warmUpAudio();
   if (audioCtx && audioCtx.state === "suspended") {
     audioCtx.resume();
   }
   return audioCtx;
+}
+
+/**
+ * Opening the audio device blocks the page for over 100ms. Do it while the preloader
+ * is up, so that tapping the seal starts the envelope at once.
+ */
+export function warmUpAudio() {
+  if (audioCtx) return;
+  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContextClass) return;
+  audioCtx = new AudioContextClass();
+  masterGain = audioCtx.createGain();
+  masterGain.gain.value = 0.8;
+  masterGain.connect(audioCtx.destination);
 }
 
 function playTone(freq, startTime, duration = 0.08) {
@@ -189,11 +196,13 @@ export function toggleMusic(playDesired, musicUrl = "/audio/ភ្ជាប់�
 
     notifyListeners(true);
 
+    // A fade-out still running would pause the song again when it ends
+    cancelAnimationFrame(fadeId);
     const playPromise = musicAudio.play();
     if (playPromise !== undefined) {
       playPromise
         .then(() => {
-          fadeAudio(musicAudio, 0.65);
+          if (isMusicPlaying) fadeAudio(musicAudio, 0.65);
         })
         .catch((err) => {
           console.warn("Direct HTML5 audio playback failed, falling back to ambient synth:", err);
@@ -225,18 +234,19 @@ export function toggleMusic(playDesired, musicUrl = "/audio/ភ្ជាប់�
 
 function fadeAudio(audio, targetVolume, onDone) {
   if (!audio) return;
+  cancelAnimationFrame(fadeId); // a newer fade replaces the one in progress
   const startVolume = audio.volume;
   const startTime = performance.now();
   const step = (now) => {
     const progress = Math.min(1, (now - startTime) / 1000);
     audio.volume = Math.max(0, Math.min(1, startVolume + (targetVolume - startVolume) * progress));
     if (progress < 1) {
-      requestAnimationFrame(step);
+      fadeId = requestAnimationFrame(step);
     } else if (onDone) {
       onDone();
     }
   };
-  requestAnimationFrame(step);
+  fadeId = requestAnimationFrame(step);
 }
 
 export function getIsMusicPlaying() {

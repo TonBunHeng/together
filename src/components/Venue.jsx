@@ -1,11 +1,19 @@
-import React, { useEffect, useRef } from "react";
+import React, { Suspense, lazy, useEffect, useRef, useState } from "react";
 import { Crest } from "../utils/svgs";
 import { SectionEdges } from "./Ornaments";
 import { formatDate } from "../data/i18n";
+import { smoothScrollTo } from "../utils/scroll";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 gsap.registerPlugin(ScrollTrigger);
+
+// The live map is only downloaded once a guest asks for it
+const LiveRoute = lazy(() =>
+  import("./LiveRoute").catch(() => ({
+    default: ({ t }) => <div className="live live--wait">{t.trackUnavailable}</div>
+  }))
+);
 
 // Redrawn from the map printed on the card
 const ROADS = ["M0 340 H520", "M285 60 V520", "M0 147 H285"];
@@ -30,6 +38,8 @@ const Building = ({ x, y }) => (
 export function Venue({ wedding, t, lang }) {
   const dateObj = formatDate(wedding.date, lang);
   const venueRef = useRef(null);
+  const mapRef = useRef(null);
+  const [isTracking, setIsTracking] = useState(false);
 
   useEffect(() => {
     const ctx = gsap.context(() => {
@@ -61,6 +71,15 @@ export function Venue({ wedding, t, lang }) {
 
     return () => ctx.revert();
   }, []);
+
+  const handleTrack = () => {
+    setIsTracking(!isTracking);
+    // The map sits above the button: bring it to the middle of the screen
+    if (!isTracking) {
+      const room = (window.innerHeight - mapRef.current.offsetHeight) / 2;
+      smoothScrollTo(mapRef.current, { offset: -Math.max(70, room), duration: 1.2, block: "center" });
+    }
+  };
 
   const handleAddToCalendar = () => {
     const start = new Date(wedding.date);
@@ -195,8 +214,14 @@ export function Venue({ wedding, t, lang }) {
         </div>
       )}
 
-      <div className="venue__map">
+      <div ref={mapRef} className="venue__map">
+        {isTracking && (
+          <Suspense fallback={<div className="live live--wait">{t.trackFinding}</div>}>
+            <LiveRoute venue={wedding.venue} t={t} lang={lang} />
+          </Suspense>
+        )}
         <iframe
+          hidden={isTracking}
           id="venue-map"
           title="Google Map"
           src={`https://maps.google.com/maps?q=${wedding.venue.lat},${wedding.venue.lng}&z=15&hl=${lang}&output=embed`}
@@ -207,17 +232,41 @@ export function Venue({ wedding, t, lang }) {
       </div>
 
       <div className="venue__actions">
-        <a
-          className="btn"
-          id="map-link"
-          href={wedding.venue.mapsUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <span>{t.openMap}</span>
+        <button className="share share--route" id="track-btn" type="button" onClick={handleTrack} aria-pressed={isTracking}>
+          <i>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="6.5" />
+              <circle cx="12" cy="12" r="2" fill="currentColor" stroke="none" />
+              <path d="M12 2v3M12 19v3M2 12h3M19 12h3" />
+            </svg>
+          </i>
+          <span>
+            <small>{isTracking ? t.trackStopSmall : t.trackRouteSmall}</small>
+            <b>{isTracking ? t.trackStop : t.trackRoute}</b>
+          </span>
+        </button>
+        <a className="share share--maps" id="map-link" href={wedding.venue.mapsUrl} target="_blank" rel="noopener noreferrer">
+          <i>
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path fillRule="evenodd" d="M12 22.5S4.5 14.6 4.5 9a7.5 7.5 0 0 1 15 0c0 5.6-7.5 13.5-7.5 13.5ZM12 11.8a2.8 2.8 0 1 0 0-5.6 2.8 2.8 0 0 0 0 5.6Z" />
+            </svg>
+          </i>
+          <span>
+            <small>{t.openMapSmall}</small>
+            <b>{t.openMap}</b>
+          </span>
         </a>
-        <button className="btn" id="ics-btn" type="button" onClick={handleAddToCalendar}>
-          <span>{t.addCalendar}</span>
+        <button className="share share--calendar" id="ics-btn" type="button" onClick={handleAddToCalendar}>
+          <i>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <rect x="3.5" y="5" width="17" height="15.5" rx="2.5" />
+              <path d="M8 2.8v4M16 2.8v4M3.5 10.2h17M12 12.8v5M9.5 15.3h5" />
+            </svg>
+          </i>
+          <span>
+            <small>{t.addCalendarSmall}</small>
+            <b>{t.addCalendar}</b>
+          </span>
         </button>
       </div>
     </section>

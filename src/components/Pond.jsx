@@ -3,7 +3,11 @@ import { initPondWater } from "../utils/canvasEffects";
 import { playSfx } from "../utils/audio";
 import { FloatingHeart } from "../utils/svgs";
 import { pictures } from "../data/pictures";
+import { prefersReducedMotion } from "../utils/motion";
 import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+gsap.registerPlugin(ScrollTrigger);
 
 export function Pond({ wedding, t, lang }) {
   const canvasRef = useRef(null);
@@ -50,12 +54,37 @@ export function Pond({ wedding, t, lang }) {
     };
 
     if (canvasRef.current) {
-      pondInstance = initPondWater(canvasRef.current, null, { onTap: handleTap });
+      pondInstance = initPondWater(canvasRef.current, { onTap: handleTap });
     }
 
     return () => {
       if (pondInstance) pondInstance.destroy();
     };
+  }, []);
+
+  useEffect(() => {
+    if (prefersReducedMotion()) return;
+    const ctx = gsap.context(() => {
+      // The picture settles into place as it fills the screen
+      gsap.fromTo(
+        "#pond-img",
+        { scale: 1.14 },
+        {
+          scale: 1,
+          ease: "none",
+          scrollTrigger: { trigger: "#pond", start: "top bottom", end: "top top", scrub: true }
+        }
+      );
+      gsap.from(".pond__text > *, .pond__hint", {
+        y: 26,
+        opacity: 0,
+        duration: 1.2,
+        stagger: 0.14,
+        ease: "power3.out",
+        scrollTrigger: { trigger: "#pond", start: "top 35%", once: true }
+      });
+    }, stickyRef.current.parentElement);
+    return () => ctx.revert();
   }, []);
 
   return (

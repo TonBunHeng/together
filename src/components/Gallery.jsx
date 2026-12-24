@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Divider } from "../utils/svgs";
+import { revealHeading } from "../utils/motion";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
@@ -95,6 +96,12 @@ export function Gallery({ t, onOpenLightbox }) {
     return () => ctx.revert();
   }, [photos, colCount]);
 
+  useEffect(() => {
+    if (!photos.length) return;
+    const ctx = gsap.context(() => revealHeading(galleryRef.current), galleryRef);
+    return () => ctx.revert();
+  }, [photos]);
+
   if (!photos.length) return null;
 
   return (
@@ -115,6 +122,7 @@ export function Gallery({ t, onOpenLightbox }) {
             {col.map((item) => (
               <button
                 key={item.id}
+                data-photo={item.index}
                 type="button"
                 className="gallery__item"
                 style={{ aspectRatio: `${item.w} / ${item.h}` }}
