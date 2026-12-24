@@ -391,7 +391,11 @@
 /* Thank you */
 .finale__photo { width: min(300px, 66vw); aspect-ratio: 2 / 2.9; margin: 0 auto 4.5rem; }
 .finale .display { font-size: clamp(2.6rem, 8vw, 6rem); }
-.footer { background: var(--crimson-900); color: #ffe59a; }
+.footer {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: .4rem 2rem;
+  text-align: left; background: var(--crimson-900); color: #ffe59a;
+}
+.footer p { margin: 0; }
 
 /* Small screens */
 @media (max-width: 760px) {

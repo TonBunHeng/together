@@ -156,8 +156,11 @@ export function Finale({ wedding, t, lang, onShowToast }) {
       </section>
 
       <footer className="footer">
-        <span>{wedding.couple.groom.km}</span> &amp; <span>{wedding.couple.bride.km}</span> ·{" "}
-        <span id="year">{lang === "km" ? toKhmerNumber(year) : year}</span>
+        <p>
+          <span>{wedding.couple.groom.km}</span> &amp; <span>{wedding.couple.bride.km}</span> ·{" "}
+          <span id="year">{lang === "km" ? toKhmerNumber(year) : year}</span>
+        </p>
+        <p>{t.builtBy}</p>
       </footer>
     </div>
   );
