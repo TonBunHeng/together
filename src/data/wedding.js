@@ -94,5 +94,5 @@ export const weddingData = {
     ]
   },
   music: "/audio/ភ្ជាប់និស្ស័យ.m4a",
-  siteUrl: "https://thorng-sombath.vercel.app"
+  siteUrl: "https://together-one-pi.vercel.app"
 };
