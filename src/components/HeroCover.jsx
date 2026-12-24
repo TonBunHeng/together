@@ -1,13 +1,11 @@
 import React, { useEffect, useRef } from "react";
-import { CornerGroup, Crest, Lockup } from "../utils/svgs";
-import { initEmbers } from "../utils/canvasEffects";
+import { CornerGroup, Lockup } from "../utils/svgs";
+import { Hearts, OgeeFrame, Roses } from "./Ornaments";
+import { initPetals } from "../utils/canvasEffects";
 import { formatDate } from "../data/i18n";
 import { pictures } from "../data/pictures";
 import { smoothScrollTo } from "../utils/scroll";
 import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-
-gsap.registerPlugin(ScrollTrigger);
 
 export function HeroCover({ wedding, t, lang, isGateOpen }) {
   const embersRef = useRef(null);
@@ -43,7 +41,7 @@ export function HeroCover({ wedding, t, lang, isGateOpen }) {
 
     let embersInstance = null;
     if (embersRef.current) {
-      embersInstance = initEmbers(embersRef.current, { count: 32 });
+      embersInstance = initPetals(embersRef.current, { count: 22 });
     }
 
     const ctx = gsap.context(() => {
@@ -105,22 +103,6 @@ export function HeroCover({ wedding, t, lang, isGateOpen }) {
         ease: "sine.inOut",
         delay: 3.0
       });
-
-      // 2. ScrollTrigger Scrub Pinning (without image zoom/clip)
-      gsap.timeline({
-        scrollTrigger: {
-          trigger: heroRef.current,
-          start: "top top",
-          end: "+=90%",
-          scrub: 1,
-          pin: true,
-          anticipatePin: 1
-        }
-      })
-      .to(".cover__inner", { yPercent: -8, opacity: 0, ease: "none" }, 0)
-      .to(".cover__corners", { opacity: 0, ease: "none" }, 0);
-
-      ScrollTrigger.refresh();
     }, heroRef);
 
     return () => {
@@ -130,21 +112,24 @@ export function HeroCover({ wedding, t, lang, isGateOpen }) {
   }, [isGateOpen]);
 
   return (
-    <section ref={heroRef} className="hero cover" id="hero" aria-label="Wedding invitation cover">
+    <section ref={heroRef} className="hero cover is-light" id="hero" aria-label="Wedding invitation cover">
       <div className="hero__media" id="hero-media">
-        <picture>
-          <source media="(max-aspect-ratio: 1/1)" srcSet={pictures.hero.srcSetMobile} sizes="100vw" />
-          <img src={pictures.hero.desktop} srcSet={pictures.hero.srcSetDesktop} sizes="100vw" alt={pictures.hero.alt} fetchPriority="high" />
-        </picture>
-        <div className="hero__shade"></div>
-        <canvas ref={embersRef} className="hero__embers" id="hero-embers"></canvas>
+        <OgeeFrame>
+          <img src={pictures.hero.main} srcSet={pictures.hero.srcSet} sizes="(min-width: 900px) 44vw, 100vw" alt={pictures.hero.alt} fetchPriority="high" />
+        </OgeeFrame>
+        <svg className="hero__rise" viewBox="0 0 1000 200" preserveAspectRatio="none" aria-hidden="true">
+          <path className="hero__rise-fill" d="M0 200 V150 C230 146 400 120 500 6 C600 120 770 146 1000 150 V200 Z" />
+          <path className="hero__rise-line" d="M0 150 C230 146 400 120 500 6 C600 120 770 146 1000 150" vectorEffect="non-scaling-stroke" />
+        </svg>
       </div>
+      <Roses />
+      <canvas ref={embersRef} className="hero__embers" id="hero-embers"></canvas>
 
       <CornerGroup className="cover__corners" />
 
       <div className="cover__inner">
         <div className="cover__crest">
-          <Crest />
+          <Hearts wedding={wedding} />
         </div>
         <div className="cover__kicker foil">{t.kicker}</div>
         <div className="cover__lockup">

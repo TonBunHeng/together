@@ -11,18 +11,20 @@ src/
 │   ├── Couple.jsx              # កូនកំលោះ & កូនក្រមុំ, ស៊ុម scallop, មេអំបៅ
 │   ├── Countdown.jsx           # នាឡិការាប់ថយក្រោយជាលេខខ្មែរ + Marquee
 │   ├── Programme.jsx           # កម្មវិធីមង្គលការ (Timeline ជាមួយ Icon ភ្លឺ)
-│   ├── Story.jsx               # រឿងរ៉ាវស្នេហា (Horizontal pinned photo strip)
-│   ├── Pond.jsx                # ស្រះទឹក interactive ប៉ះដើម្បីបណ្ដែតប្រទីប
+│   ├── Film.jsx               # វីដេអូមុនថ្ងៃមង្គល (Loop ខ្លី, ចុចដើម្បីមើលពេញជាមួយសំឡេង)
+│   ├── Pond.jsx                # រូបភាពពេញអេក្រង់ ប៉ះដើម្បីផ្ញើបេះដូង
 │   ├── Gallery.jsx             # វិចិត្រសាលរូបថត Masonry Grid
 │   ├── Venue.jsx               # ទីតាំង, ផែនទី Google Maps, Save to Calendar (.ics)
 │   ├── Gift.jsx                # ចំណងដៃ KHQR & ABA PAY
 │   ├── Finale.jsx              # ទៀនភ្លឺ, ពាក្យអរគុណ, ចែករំលែក Telegram/FB/Messenger
+│   ├── Ornaments.jsx          # បេះដូងមកុដ, ស៊ុម arch, ផ្កាកុលាប (ពីធៀបការ)
 │   ├── Lightbox.jsx            # Viewer មើលរូបថតធំពេញអេក្រង់ (Swipe & Keyboard)
 │   ├── CustomCursor.jsx        # Mouse cursor មានពន្លឺ និង label ("ចុចបើក", "ប៉ះទឹក")
 │   └── FloatingControls.jsx    # Toast, VineProgress bar, RsvpPill
 │
 ├── data/                       # ឯកសារទិន្នន័យ (ងាយស្រួលកែប្រែ)
 │   ├── wedding.js              # ព័ត៌មានគូស្នេហ៍, ឪពុកម្តាយ, ថ្ងៃខែ, ទីតាំង, កម្មវិធី, កុងធនាគារ
+│   ├── pictures.js             # ទីតាំងរូបភាព និងវីដេអូតាមផ្នែកនីមួយៗ
 │   └── i18n.js                 # វចនានុក្រមភាសាខ្មែរ & អង់គ្លេស, លេខខ្មែរ, Format កាលបរិច្ឆេទ
 │
 ├── utils/                      # Utilities & Assets
@@ -33,7 +35,7 @@ src/
 │
 ├── App.jsx                     # Root Component សម្របសម្រួល State និង Sections
 ├── main.jsx                    # Entry point ភ្ជាប់ទៅកាន់ #root
-└── index.css                   # Stylesheet រួមបញ្ចូល Fonts, Foil, Shadows, Animations
+└── styles/                     # globals.css (Layout) + theme.css (ពណ៌ និង Style ធៀបការ)
 ```
 
 ## 🚀 របៀប Run លើកុំព្យូទ័រ (Commands)

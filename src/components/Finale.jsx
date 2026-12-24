@@ -1,5 +1,7 @@
 import React, { useEffect, useRef } from "react";
-import { Lockup, SOCIAL_ICONS } from "../utils/svgs";
+import { SOCIAL_ICONS } from "../utils/svgs";
+import { Hearts, OgeeFrame, SectionEdges } from "./Ornaments";
+import { pictures } from "../data/pictures";
 import { toKhmerNumber } from "../data/i18n";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -11,8 +13,6 @@ export function Finale({ wedding, t, lang, onShowToast }) {
   const shareTitle = `${t.kicker} · ${wedding.couple.groom.en} & ${wedding.couple.bride.en}`;
   const finaleRef = useRef(null);
 
-  const groomShort = wedding.couple.groom.shortKm || wedding.couple.groom.km.split(" ").pop();
-  const brideShort = wedding.couple.bride.shortKm || wedding.couple.bride.km.split(" ").pop();
 
   useEffect(() => {
     const ctx = gsap.context(() => {
@@ -103,7 +103,11 @@ export function Finale({ wedding, t, lang, onShowToast }) {
   return (
     <div ref={finaleRef}>
       <section className="chapter finale" id="finale">
+        <SectionEdges />
         <div>
+          <OgeeFrame className="finale__photo">
+            <img src={pictures.finale.main} srcSet={pictures.finale.srcSet} sizes="340px" alt={pictures.finale.alt} loading="lazy" />
+          </OgeeFrame>
           <div className="finale__candles" id="candles" aria-hidden="true">
             <i className="candle"></i>
             <i className="candle"></i>
@@ -146,7 +150,7 @@ export function Finale({ wedding, t, lang, onShowToast }) {
           </div>
 
           <div className="finale__mono" id="finale-mono">
-            <Lockup groom={groomShort} bride={brideShort} crest={true} className="lk-finale" />
+            <Hearts wedding={wedding} />
           </div>
         </div>
       </section>

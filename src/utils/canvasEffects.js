@@ -2,6 +2,74 @@
  * Canvas particle and ripple effects
  */
 
+/** Rose petals drifting down */
+export function initPetals(canvas, { count = 22 } = {}) {
+  const ctx = canvas?.getContext("2d");
+  if (!ctx || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return null;
+
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const colors = ["#e58d93", "#f3bcb8", "#d9606c", "#f8ddd2"];
+  let width = 0;
+  let height = 0;
+
+  const resize = () => {
+    const rect = canvas.getBoundingClientRect();
+    width = rect.width;
+    height = rect.height;
+    canvas.width = width * dpr;
+    canvas.height = height * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  };
+  resize();
+
+  const spawn = (y) => ({
+    x: Math.random() * width,
+    y,
+    size: 5 + Math.random() * 7,
+    vy: 0.35 + Math.random() * 0.6,
+    phase: Math.random() * Math.PI * 2,
+    angle: Math.random() * Math.PI * 2,
+    spin: (Math.random() - 0.5) * 0.02,
+    color: colors[Math.floor(Math.random() * colors.length)]
+  });
+  const petals = Array.from({ length: count }, () => spawn(Math.random() * height));
+
+  let animId = null;
+  const render = () => {
+    ctx.clearRect(0, 0, width, height);
+    petals.forEach((p, i) => {
+      p.phase += 0.015;
+      p.y += p.vy;
+      p.x += Math.sin(p.phase) * 0.6;
+      p.angle += p.spin;
+      if (p.y > height + 20) petals[i] = spawn(-20);
+
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.angle);
+      ctx.scale(1, 0.55 + Math.sin(p.phase) * 0.3);
+      ctx.globalAlpha = 0.75;
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.moveTo(0, -p.size);
+      ctx.bezierCurveTo(p.size, -p.size * 0.9, p.size * 0.8, p.size * 0.7, 0, p.size);
+      ctx.bezierCurveTo(-p.size * 0.8, p.size * 0.7, -p.size, -p.size * 0.9, 0, -p.size);
+      ctx.fill();
+      ctx.restore();
+    });
+    animId = requestAnimationFrame(render);
+  };
+  animId = requestAnimationFrame(render);
+  window.addEventListener("resize", resize);
+
+  return {
+    destroy: () => {
+      cancelAnimationFrame(animId);
+      window.removeEventListener("resize", resize);
+    }
+  };
+}
+
 export function initEmbers(canvas, { count = 36, intensity = 1 } = {}) {
   if (!canvas) return null;
   const ctx = canvas.getContext("2d");

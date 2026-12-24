@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Divider } from "../utils/svgs";
+import { SectionEdges } from "./Ornaments";
 import { toKhmerNumber, formatDate } from "../data/i18n";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -117,6 +118,7 @@ export function Countdown({ wedding, t, lang }) {
 
   return (
     <section ref={countRef} className="chapter countdown" id="countdown">
+      <SectionEdges />
       <div className="marquee" aria-hidden="true">
         <div className="marquee__track" id="marquee">
           <span>{t.blessing} ✦</span>

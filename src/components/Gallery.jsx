@@ -98,7 +98,7 @@ export function Gallery({ t, onOpenLightbox }) {
   if (!photos.length) return null;
 
   return (
-    <section ref={galleryRef} className="chapter gallery" id="gallery">
+    <section ref={galleryRef} className="chapter gallery is-light" id="gallery">
       <div className="chapter__head">
         <span className="kicker">{t.galleryKicker}</span>
         <h2 className="display">{t.galleryTitle}</h2>

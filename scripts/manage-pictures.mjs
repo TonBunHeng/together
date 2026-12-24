@@ -107,50 +107,41 @@ export function generatePicturesManifest() {
       hero: {
         title: 'Hero Cover Section',
         folder: '/img/hero',
-        aspectRatio: '16:9 or 3:2 (Desktop) / 9:16 or 3:4 (Mobile)',
-        files: [
-          { name: 'hero-2000.webp', role: 'Desktop Large', width: 2000 },
-          { name: 'hero-1280.webp', role: 'Desktop Standard', width: 1280 },
-          { name: 'hero-m-2000.webp', role: 'Mobile Retina', width: 2000 },
-          { name: 'hero-m-1280.webp', role: 'Mobile Standard', width: 1280 },
-          { name: 'hero-m-640.webp', role: 'Mobile Compact', width: 640 }
-        ]
-      },
-      couple: {
-        title: 'Couple Portrait & Envelope Gate Backdrop',
-        folder: '/img/couple',
-        aspectRatio: '4:5 (Scalloped frame)',
-        files: [
-          { name: 'cozy-2000.webp', role: 'Retina Backdrop / Portrait', width: 2000 },
-          { name: 'cozy-1280.webp', role: 'Standard Backdrop / Portrait', width: 1280 },
-          { name: 'cozy-640.webp', role: 'Mobile Portrait', width: 640 }
-        ]
+        aspectRatio: '2:3 portrait, faces near the middle',
+        files: [640, 1280, 2000].map((w) => ({ name: `hero-${w}.webp`, width: w }))
       },
       words: {
-        title: 'Invitation Words Section (Arch Frame)',
+        title: 'Invitation Words Section',
         folder: '/img/words',
-        aspectRatio: '3:4.3 (Arch)',
+        aspectRatio: '2:3 portrait',
+        files: [640, 1280].map((w) => ({ name: `words-${w}.webp`, width: w }))
+      },
+      couple: {
+        title: 'Groom & Bride Portrait',
+        folder: '/img/couple',
+        aspectRatio: '2:3 portrait',
+        files: [640, 1280].map((w) => ({ name: `couple-${w}.webp`, width: w }))
+      },
+      wish: {
+        title: 'Full-screen Picture (tap to send hearts)',
+        folder: '/img/wish',
         files: [
-          { name: 'words-1280.webp', role: 'Standard Arch Photo', width: 1280 },
-          { name: 'words-640.webp', role: 'Mobile Arch Photo', width: 640 }
+          { name: 'wish-2400.webp', role: 'Landscape, large' },
+          { name: 'wish-1280.webp', role: 'Landscape, standard' },
+          { name: 'wish-m-1280.webp', role: 'Portrait phones, large' },
+          { name: 'wish-m-640.webp', role: 'Portrait phones, compact' }
         ]
       },
-      story: {
-        title: 'Love Story / Photo Sessions Timeline',
-        folder: '/img/story',
-        aspectRatio: '3:2 (landscape) & 2:3 (portrait)',
-        prefix: 's1..s12 (each in -640.webp and -1280.webp)'
+      finale: {
+        title: 'Thank-you Picture',
+        folder: '/img/finale',
+        aspectRatio: '2:3 portrait',
+        files: [640, 1280].map((w) => ({ name: `finale-${w}.webp`, width: w }))
       },
-      pond: {
-        title: 'Wishing Pond Section',
-        folder: '/img/pond',
-        files: [
-          { name: 'pond-w-2000.webp', role: 'Water Shader Surface 2000px' },
-          { name: 'pond-w-1280.webp', role: 'Water Shader Surface 1280px' },
-          { name: 'pond-2000.webp', role: 'Fallback Lotus Canvas 2000px' },
-          { name: 'pond-1280.webp', role: 'Fallback Lotus Canvas 1280px' },
-          { name: 'pond-640.webp', role: 'Fallback Lotus Canvas 640px' }
-        ]
+      film: {
+        title: 'Video Posters (videos are in /video)',
+        folder: '/img/film',
+        namingRule: '{id}.webp, /video/{id}-loop.mp4 (short, muted) and /video/{id}.mp4 (full, with sound)'
       },
       gallery: {
         title: 'Photo Album Gallery',
@@ -162,8 +153,7 @@ export function generatePicturesManifest() {
         title: 'Digital Gift Bank QR Cards',
         folder: '/img/gift',
         files: [
-          { name: 'aba.webp', role: 'ABA Bank QR Pay Card' },
-          { name: 'khqr.webp', role: 'Bakong / KHQR Pay Card' }
+          { name: 'khqr.webp', role: 'ABA / KHQR Pay Card' }
         ]
       },
       textures: {
@@ -195,8 +185,9 @@ export function checkPictures() {
     { name: 'Hero Cover', dir: path.join(PUBLIC_IMG, 'hero') },
     { name: 'Couple Portrait', dir: path.join(PUBLIC_IMG, 'couple') },
     { name: 'Invitation Words', dir: path.join(PUBLIC_IMG, 'words') },
-    { name: 'Love Story (Timeline)', dir: path.join(PUBLIC_IMG, 'story') },
-    { name: 'Wishing Pond', dir: path.join(PUBLIC_IMG, 'pond') },
+    { name: 'Tap-a-heart Picture', dir: path.join(PUBLIC_IMG, 'wish') },
+    { name: 'Thank-you Picture', dir: path.join(PUBLIC_IMG, 'finale') },
+    { name: 'Video Posters', dir: path.join(PUBLIC_IMG, 'film') },
     { name: 'Gallery Photos', dir: path.join(PUBLIC_IMG, 'gallery') },
     { name: 'Gift QR Cards', dir: path.join(PUBLIC_IMG, 'gift') },
     { name: 'Paper Textures', dir: path.join(PUBLIC_IMG, 'textures') }

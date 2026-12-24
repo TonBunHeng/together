@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from "react";
 import { initPondWater } from "../utils/canvasEffects";
 import { playSfx } from "../utils/audio";
-import { FloatingLotus } from "../utils/svgs";
+import { FloatingHeart } from "../utils/svgs";
 import { pictures } from "../data/pictures";
 import gsap from "gsap";
 
@@ -23,11 +23,12 @@ export function Pond({ wedding, t, lang }) {
       playSfx("drop");
 
       if (stickyRef.current) {
+        const rect = stickyRef.current.getBoundingClientRect();
         const lotus = document.createElement("div");
         lotus.className = "wish-float";
-        lotus.innerHTML = FloatingLotus();
-        lotus.style.left = `${clientX}px`;
-        lotus.style.top = `${clientY}px`;
+        lotus.innerHTML = FloatingHeart();
+        lotus.style.left = `${clientX - rect.left}px`;
+        lotus.style.top = `${clientY - rect.top}px`;
         stickyRef.current.appendChild(lotus);
 
         gsap.fromTo(
@@ -61,13 +62,13 @@ export function Pond({ wedding, t, lang }) {
     <section className="pond" id="pond">
       <div ref={stickyRef} className="pond__sticky" id="pond-sticky">
         <picture>
-          <source media="(min-aspect-ratio: 1/1)" srcSet={pictures.pond.srcSetWater} sizes="100vw" />
+          <source media="(min-aspect-ratio: 1/1)" srcSet={pictures.wish.wide} sizes="100vw" />
           <img
             className="pond__fallback"
-            src={pictures.pond.fallback1280}
-            srcSet={`${pictures.pond.fallback640} 640w, ${pictures.pond.fallback1280} 1280w, ${pictures.pond.fallback2000} 2000w`}
+            src={pictures.wish.tall}
+            srcSet={pictures.wish.srcSetTall}
             sizes="100vw"
-            alt={pictures.pond.alt}
+            alt={pictures.wish.alt}
             loading="lazy"
             id="pond-img"
           />

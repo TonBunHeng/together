@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { LotusSvg } from "../utils/svgs";
+import { HeartsLine } from "./Ornaments";
 import { toKhmerNumber } from "../data/i18n";
 import gsap from "gsap";
 
@@ -43,7 +43,7 @@ export function Preloader({ onComplete }) {
     <div className="preloader" id="preloader" aria-hidden="true">
       <div className="preloader__inner">
         <div id="pre-lotus">
-          <LotusSvg />
+          <HeartsLine />
         </div>
         <div className="preloader__count" id="pre-count">
           {toKhmerNumber(count)}

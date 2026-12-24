@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from "react";
 import { Divider } from "../utils/svgs";
+import { Roses } from "./Ornaments";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
@@ -32,7 +33,8 @@ export function Gift({ wedding, t, lang }) {
   if (!wedding.gift.enabled) return null;
 
   return (
-    <section ref={giftRef} className="chapter gift" id="gift">
+    <section ref={giftRef} className="chapter gift is-light" id="gift">
+      <Roses />
       <span className="kicker" style={{ color: "var(--foil)", display: "block" }}>
         {t.giftKicker}
       </span>
@@ -49,7 +51,9 @@ export function Gift({ wedding, t, lang }) {
               className="gift__img"
               src={acc.qr}
               alt={`${acc.bank} QR · ${acc.name}`}
-              loading="lazy"
+              fetchPriority="low"
+              // Its height is unknown until loaded; re-measure the sections below
+              onLoad={() => ScrollTrigger.refresh()}
             />
             <figcaption>{acc.side[lang]}</figcaption>
             <a

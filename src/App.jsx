@@ -8,6 +8,7 @@ import { translations } from "./data/i18n";
 
 gsap.registerPlugin(ScrollTrigger);
 import { SvgDefs } from "./utils/svgs";
+import { OrnamentDefs } from "./components/Ornaments";
 import { Preloader } from "./components/Preloader";
 import { EnvelopeGate } from "./components/EnvelopeGate";
 import { Hud } from "./components/Hud";
@@ -16,6 +17,7 @@ import { InvitationWords } from "./components/InvitationWords";
 import { Couple } from "./components/Couple";
 import { Countdown } from "./components/Countdown";
 import { Programme } from "./components/Programme";
+import { Film } from "./components/Film";
 import { Pond } from "./components/Pond";
 import { Gallery } from "./components/Gallery";
 import { Venue } from "./components/Venue";
@@ -24,7 +26,7 @@ import { Finale } from "./components/Finale";
 import { Lightbox } from "./components/Lightbox";
 import { CustomCursor } from "./components/CustomCursor";
 import { Toast, VineProgress, RsvpPill } from "./components/FloatingControls";
-import { smoothScrollTo } from "./utils/scroll";
+import { settleOn, smoothScrollTo } from "./utils/scroll";
 
 export function App() {
   const [lang, setLang] = useState(() => {
@@ -37,6 +39,7 @@ export function App() {
 
   const [isPreloaderDone, setIsPreloaderDone] = useState(false);
   const [isGateOpen, setIsGateOpen] = useState(false);
+  const [isGateGone, setIsGateGone] = useState(false);
 
   const [lightbox, setLightbox] = useState({
     isOpen: false,
@@ -58,7 +61,6 @@ export function App() {
     isTransitioningLang.current = true;
 
     const nextLang = lang === "km" ? "en" : "km";
-    const savedScrollY = window.scrollY;
 
     // 1. If supported, use native View Transitions API for zero-jerk GPU crossfade
     if (typeof document !== "undefined" && "startViewTransition" in document) {
@@ -73,7 +75,6 @@ export function App() {
       });
 
       transition.finished.finally(() => {
-        window.scrollTo(0, savedScrollY);
         if (document.fonts && document.fonts.ready) {
           document.fonts.ready.then(() => {
             ScrollTrigger.refresh();
@@ -105,7 +106,6 @@ export function App() {
         } catch { }
 
         requestAnimationFrame(() => {
-          window.scrollTo(0, savedScrollY);
           if (document.fonts && document.fonts.ready) {
             document.fonts.ready.then(() => {
               ScrollTrigger.refresh();
@@ -141,6 +141,9 @@ export function App() {
 
   useEffect(() => {
     document.body.dataset.lang = lang;
+  }, [lang]);
+
+  useEffect(() => {
     if (!isGateOpen) {
       document.body.classList.add("is-locked");
     } else {
@@ -151,13 +154,13 @@ export function App() {
         ScrollTrigger.refresh();
       }, 100);
     }
-  }, [lang, isGateOpen]);
+  }, [isGateOpen]);
 
-  // Lenis smooth scrolling & GSAP ScrollTrigger synchronization (matching raksmey-pheakdey)
+  // Lenis smooth scrolling & GSAP ScrollTrigger synchronization
   useEffect(() => {
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    // Run smooth-scroller without reduced motion, matching raksmey-pheakdey settings
+    // Run smooth-scroller without reduced motion
     if (prefersReducedMotion) return;
 
     const lenis = new Lenis({
@@ -176,6 +179,9 @@ export function App() {
 
     lenis.stop();
 
+    // Come to rest on the full-screen couple picture
+    const stopSettling = settleOn(lenis, document.getElementById("pond"));
+
     // Intercept all in-page anchor links for silky smooth scrolling
     const handleAnchorClick = (e) => {
       const link = e.target.closest('a[href^="#"]');
@@ -192,6 +198,7 @@ export function App() {
 
     return () => {
       document.removeEventListener("click", handleAnchorClick);
+      stopSettling();
       gsap.ticker.remove(tickerCallback);
       window.__lenis = null;
       lenis.destroy();
@@ -261,6 +268,7 @@ export function App() {
   return (
     <>
       <SvgDefs />
+      <OrnamentDefs />
       <div className="grain" aria-hidden="true"></div>
 
       {/* Preloader */}
@@ -268,13 +276,14 @@ export function App() {
         <Preloader onComplete={() => setIsPreloaderDone(true)} />
       )}
 
-      {/* 3D Envelope Gate */}
-      {!isGateOpen && (
+      {/* 3D Envelope Gate (stays mounted until its fade-out finishes) */}
+      {!isGateGone && (
         <EnvelopeGate
           wedding={weddingData}
           t={t}
           lang={lang}
           onOpen={() => setIsGateOpen(true)}
+          onClosed={() => setIsGateGone(true)}
           startIntro={isPreloaderDone}
         />
       )}
@@ -299,7 +308,8 @@ export function App() {
         <InvitationWords wedding={weddingData} t={t} lang={lang} />
         <Couple wedding={weddingData} t={t} lang={lang} />
         <Countdown wedding={weddingData} t={t} lang={lang} />
-        <Programme wedding={weddingData} t={t} lang={lang} />
+        {weddingData.programme.length > 0 && <Programme wedding={weddingData} t={t} lang={lang} />}
+        <Film wedding={weddingData} t={t} lang={lang} />
         <Pond wedding={weddingData} t={t} lang={lang} />
         <Gallery t={t} onOpenLightbox={handleOpenLightbox} />
         <Venue wedding={weddingData} t={t} lang={lang} />

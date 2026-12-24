@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { Lockup } from "../utils/svgs";
+import { Hearts } from "./Ornaments";
 import { toggleMusic, subscribeMusic, getIsMusicPlaying } from "../utils/audio";
 import { smoothScrollTo } from "../utils/scroll";
 
@@ -10,9 +10,6 @@ gsap.registerPlugin(ScrollTrigger);
 export function Hud({ onToggleLang, musicUrl, isLightboxOpen = false, wedding }) {
   const [isPlaying, setIsPlaying] = useState(() => getIsMusicPlaying());
   const [isScrolled, setIsScrolled] = useState(false);
-
-  const groomShort = wedding?.couple?.groom?.shortKm || "រស្មី";
-  const brideShort = wedding?.couple?.bride?.shortKm || "ភក្ដី";
 
   useEffect(() => {
     const st = ScrollTrigger.create({
@@ -50,7 +47,7 @@ export function Hud({ onToggleLang, musicUrl, isLightboxOpen = false, wedding })
           smoothScrollTo(0, { duration: 1.4 });
         }}
       >
-        <Lockup groom={groomShort} bride={brideShort} crest={false} className="lk-hud" />
+        <Hearts wedding={wedding} />
       </a>
       <div className="hud__right">
         <button

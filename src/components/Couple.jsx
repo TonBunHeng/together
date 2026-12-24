@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from "react";
-import { Butterfly, Divider, getScallopPath } from "../utils/svgs";
+import { Butterfly, Divider } from "../utils/svgs";
+import { OgeeFrame, Roses } from "./Ornaments";
 import { pictures } from "../data/pictures";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -62,7 +63,8 @@ export function Couple({ wedding, t, lang }) {
   }, []);
 
   return (
-    <section ref={coupleRef} className="chapter couple" id="couple">
+    <section ref={coupleRef} className="chapter couple is-light" id="couple">
+      <Roses />
       <div className="chapter__head">
         <span className="kicker">{t.coupleKicker}</span>
         <Divider />
@@ -88,19 +90,15 @@ export function Couple({ wedding, t, lang }) {
 
         {/* Center photo in scallop frame */}
         <div className="couple__photo">
-          <div className="scallop-frame" id="couple-frame">
+          <OgeeFrame className="couple__frame" id="couple-frame">
             <img
               src={pictures.couple.main}
               srcSet={pictures.couple.srcSet}
               sizes="(max-width:860px) 86vw, 40vw"
               alt={pictures.couple.alt}
               loading="lazy"
-              style={{ objectPosition: "40% 50%" }}
             />
-            <svg className="frame-line" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true">
-              <path className="draw" d={getScallopPath(8, 10, 0.02)} fill="none" stroke="currentColor" strokeWidth="1.2" vectorEffect="non-scaling-stroke" />
-            </svg>
-          </div>
+          </OgeeFrame>
           <div className="couple__amp" id="couple-amp">
             <span className="foil">&amp;</span>
           </div>

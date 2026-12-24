@@ -1,11 +1,11 @@
-import React, { useRef, useState, useEffect } from "react";
-import { Corner, Crest, Lockup, WaxSeal, VineInner, FlapBorder, getFlapFoilPath } from "../utils/svgs";
+import React, { useRef, useEffect } from "react";
+import { Corner, Crest, Lockup, WaxSeal, FlapBorder, getFlapFoilPath } from "../utils/svgs";
+import { Hearts, Roses } from "./Ornaments";
 import { playSfx, toggleMusic } from "../utils/audio";
 import { formatDate } from "../data/i18n";
 import gsap from "gsap";
 
-export function EnvelopeGate({ wedding, t, lang, onOpen, startIntro = true }) {
-  const [mounted, setMounted] = useState(true);
+export function EnvelopeGate({ wedding, t, lang, onOpen, onClosed, startIntro = true }) {
   const gateRef = useRef(null);
   const isOpeningRef = useRef(false);
 
@@ -105,11 +105,12 @@ export function EnvelopeGate({ wedding, t, lang, onOpen, startIntro = true }) {
       if (opened) return;
       opened = true;
       onOpen();
+      gate.style.pointerEvents = "none";
       gsap.to(gate, {
         opacity: 0,
         duration: 1.1,
         ease: "power1.inOut",
-        onComplete: () => setMounted(false)
+        onComplete: onClosed
       });
     };
 
@@ -137,20 +138,9 @@ export function EnvelopeGate({ wedding, t, lang, onOpen, startIntro = true }) {
     setTimeout(triggerPageOpen, 7500);
   };
 
-  if (!mounted) return null;
-
   return (
-    <div className="gate" id="gate" ref={gateRef} role="dialog" aria-modal="true" aria-labelledby="gate-guest">
-      <picture className="gate__bg" aria-hidden="true">
-        <source media="(max-aspect-ratio: 1/1)" srcSet="/img/words/words-640.webp 640w, /img/words/words-1280.webp 1280w" sizes="100vw" />
-        <img src="/img/couple/cozy-1280.webp" srcSet="/img/couple/cozy-1280.webp 1280w, /img/couple/cozy-2000.webp 2000w" sizes="100vw" alt="" />
-      </picture>
-      <svg className="gate__florals emboss" id="gate-florals" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-        <g transform="translate(0 0)"><VineInner /></g>
-        <g transform="translate(400 800) scale(-1 -1)"><VineInner /></g>
-        <g transform="translate(400 120) scale(-.7 .7)"><VineInner /></g>
-        <g transform="translate(0 690) scale(.6 -.6)"><VineInner /></g>
-      </svg>
+    <div className="gate is-light" id="gate" ref={gateRef} role="dialog" aria-modal="true" aria-labelledby="gate-guest">
+      <Roses />
       <div className="gate__stage">
         <div className="gate__invite">
           <div className="gate__kicker foil" data-t="kicker">{t.kicker}</div>
@@ -170,7 +160,8 @@ export function EnvelopeGate({ wedding, t, lang, onOpen, startIntro = true }) {
                 </div>
                 <div className="e2__card-inner">
                   <div className="e2__card-kicker" data-t="kicker">{t.kicker}</div>
-                  <Lockup groom={groomShort} bride={brideShort} crest={true} className="lk-card" />
+                  <Hearts wedding={wedding} className="e2__card-hearts" />
+                  <Lockup groom={groomShort} bride={brideShort} crest={false} className="lk-card" />
                   <div className="e2__card-invite" data-t="inviteTo">{t.inviteTo}</div>
                   <div className="e2__card-date">{dateShort}</div>
                 </div>
@@ -193,7 +184,7 @@ export function EnvelopeGate({ wedding, t, lang, onOpen, startIntro = true }) {
                   </svg>
                   <FlapBorder />
                   <div className="e2__flap-logo">
-                    <Lockup groom={groomShort} bride={brideShort} crest={false} className="lk-env" />
+                    <Hearts wedding={wedding} />
                   </div>
                 </div>
                 <div className="e2__flap-back">

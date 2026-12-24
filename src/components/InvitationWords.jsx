@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from "react";
 import { pictures } from "../data/pictures";
-import { VineInner, Medallion } from "../utils/svgs";
+import { CornerGroup } from "../utils/svgs";
+import { Hearts, OgeeFrame, SectionEdges } from "./Ornaments";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
@@ -31,7 +32,7 @@ export function InvitationWords({ wedding, t, lang }) {
 
       // Arch curtain clipPath reveal
       gsap.from(".arch", {
-        clipPath: "inset(100% 0% 0% 0% round 999px 999px 18px 18px)",
+        clipPath: "inset(100% 0% 0% 0%)",
         duration: 1.6,
         ease: "power3.inOut",
         scrollTrigger: {
@@ -60,13 +61,9 @@ export function InvitationWords({ wedding, t, lang }) {
 
   return (
     <section ref={wordsRef} className="chapter words" id="words">
-      <svg className="words__florals emboss" id="words-florals" viewBox="0 0 260 260" aria-hidden="true">
-        <g transform="translate(260 0) scale(-1 1)">
-          <VineInner />
-        </g>
-      </svg>
+      <SectionEdges />
       <div className="words__grid">
-        <div className="arch" data-parallax-wrap>
+        <OgeeFrame className="arch">
           <img
             src={pictures.words.main}
             srcSet={pictures.words.srcSet}
@@ -74,8 +71,9 @@ export function InvitationWords({ wedding, t, lang }) {
             alt={pictures.words.alt}
             loading="lazy"
           />
-        </div>
+        </OgeeFrame>
         <article className="paper words__card" id="words-card">
+          <CornerGroup className="paper__corners" />
           <div className="paper__parents">
             <p>
               {lang === "km" ? (
@@ -116,7 +114,7 @@ export function InvitationWords({ wedding, t, lang }) {
               <b className="foil">{wedding.couple.groom[lang]}</b>
             </div>
             <div className="paper__mono" id="paper-mono" aria-hidden="true">
-              <Medallion />
+              <Hearts wedding={wedding} />
             </div>
             <div className="paper__person">
               <small>{t.cardDaughter}</small>

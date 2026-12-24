@@ -1,53 +1,31 @@
 import React, { useEffect, useRef } from "react";
 import { Crest } from "../utils/svgs";
+import { SectionEdges } from "./Ornaments";
 import { formatDate } from "../data/i18n";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const ROADS = [
-  "M190 30 V470",
-  "M190 468 L757 612 L848 642",
-  "M352 520 L190 682 V1540",
-  "M190 241 H1160",
-  "M757 150 V1000",
-  "M575 585 V1540",
-  "M190 1005 H575",
-  "M40 1298 H800",
-  "M30 797 L190 768",
-  "M985 612 L1200 532",
-  "M965 735 V985",
-  "M880 716 L757 798"
-];
-
-const ARROWS = [
-  [190, 395, 90],
-  [322, 586, 135],
-  [190, 752, 90],
-  [575, 660, 90],
-  [785, 632, 180],
-  [515, 1005, 180],
-  [190, 985, -90]
-];
+// Redrawn from the map printed on the card
+const ROADS = ["M0 340 H520", "M285 60 V520", "M0 147 H285"];
+const ROUTE = "M508 340 H285 V147 H52";
 
 const LABELS = [
-  { km: "ផ្លូវ៦០ម៉ែត្រ", en: "60 m Road", x: 345, y: 241, s: 30, band: 1 },
-  { km: "ផ្លូវ៦០ម៉ែត្រ", en: "60 m Road", x: 960, y: 241, s: 30, band: 1 },
-  { km: "ផ្លូវជាតិលេខ២", en: "National Road 2", x: 190, y: 190, r: -90, s: 28, band: 1 },
-  { km: "មកពីភ្នំពេញ", en: "From Phnom Penh", x: 1100, y: 572, r: -20.4, s: 28, band: 1 },
-  { km: "ផ្លូវមាត់ទន្លេ", en: "Riverside Rd", x: 965, y: 870, r: -90, s: 28, band: 1 },
-  { km: "ផ្លូវ១០៥", en: "Road 105", x: 757, y: 880, r: -90, s: 28, band: 1 },
-  { km: "ច្រកទី៥", en: "Lane 5", x: 470, y: 1052, s: 30 },
-  { km: "វត្តព្រះពុទ្ធអណ្តែត", en: "Wat Preah Puth Andaet", x: 585, y: 366, s: 32, es: 25, ex: 555 },
-  { km: "Coffee Nobicah", en: "Coffee Nobicah", x: 404, y: 426, r: 14, s: 27, latin: 1 },
-  { km: "កាក់សសាំង", en: "Kak Sa Sang", x: 411, y: 668, s: 28 },
-  { km: "ស្ពាន៦០ម៉ែត្រ", en: "60 m Bridge", x: 806, y: 382, s: 30, a: "start" },
-  { km: "ស្ពានព្រែកហូរ", en: "Prek Ho Bridge", x: 652, y: 668, s: 24, es: 19, ex: 668 },
-  { km: "រង្វង់មូល", en: "Ta Khmau", x: 930, y: 658, s: 26, es: 21 },
-  { km: "តាខ្មៅ", en: "Circle", x: 930, y: 692, s: 26, es: 21 },
-  { km: "ស្នាក់ការគណបក្ស", en: "Party Office", x: 606, y: 1398, s: 28, a: "start" }
+  { km: "មន្ទីរពេទ្យបង្អែក", en: "Krolanh Referral", x: 218, y: 226, s: 16 },
+  { km: "ស្រុកក្រឡាញ់", en: "Hospital", x: 218, y: 248, s: 16 },
+  { km: "រង្វង់មូលក្រឡាញ់", en: "Krolanh Roundabout", x: 158, y: 292, s: 17 },
+  { km: "សាលា", en: "Krolanh", x: 392, y: 440, s: 17 },
+  { km: "អនុវិទ្យាល័យក្រឡាញ់", en: "Secondary School", x: 392, y: 464, s: 17 },
+  { km: "៤០០ ម៉ែត្រ", en: "400 m", x: 168, y: 112, s: 17 },
+  { km: "សៀមរាប", en: "Siem Reap", x: 552, y: 340, s: 19, r: 90 }
 ];
+
+const Building = ({ x, y }) => (
+  <g transform={`translate(${x} ${y})`} fill="var(--paper-ink)">
+    <path d="M-30 14V-6H-14L0 -18L14 -6H30V14H5V2H-5V14Z" />
+  </g>
+);
 
 export function Venue({ wedding, t, lang }) {
   const dateObj = formatDate(wedding.date, lang);
@@ -67,7 +45,7 @@ export function Venue({ wedding, t, lang }) {
         }
       });
 
-      gsap.from(".venue__name, .venue__meta, .venue__when, .venue__card, .venue__contacts, .venue__map, .venue__actions", {
+      gsap.from(".venue__name, .venue__meta, .venue__when, .venue__card, .venue__map, .venue__actions", {
         y: 30,
         opacity: 0,
         duration: 1.2,
@@ -106,9 +84,9 @@ export function Venue({ wedding, t, lang }) {
     const icsData = [
       "BEGIN:VCALENDAR",
       "VERSION:2.0",
-      "PRODID:-//Raksmey Pheakdey Wedding//EN",
+      "PRODID:-//Sambath ChanThorng Wedding//EN",
       "BEGIN:VEVENT",
-      `UID:${formatCalDate(start)}-rp-wedding`,
+      `UID:${formatCalDate(start)}-st-wedding`,
       `DTSTAMP:${formatCalDate(new Date())}`,
       `DTSTART:${formatCalDate(start)}`,
       `DTEND:${formatCalDate(end)}`,
@@ -130,6 +108,7 @@ export function Venue({ wedding, t, lang }) {
 
   return (
     <section ref={venueRef} className="chapter venue" id="venue">
+      <SectionEdges />
       <span className="kicker" style={{ color: "var(--foil)", display: "block" }}>
         {t.venueKicker}
       </span>
@@ -144,6 +123,7 @@ export function Venue({ wedding, t, lang }) {
 
       <div className="venue__name foil">{wedding.venue.name[lang]}</div>
       <div className="venue__meta">{wedding.venue.address[lang]}</div>
+      {wedding.venue.note[lang] && <div className="venue__meta">{wedding.venue.note[lang]}</div>}
 
       <div className="venue__when">
         <div className="caps" style={{ color: "var(--foil-hi)" }}>{dateObj.weekday}</div>
@@ -156,97 +136,64 @@ export function Venue({ wedding, t, lang }) {
       <figure className="paper venue__card" id="venue-card">
         <figcaption className="caps">{t.mapKicker}</figcaption>
         <div id="line-map">
-          <svg className="linemap" viewBox="20 40 1200 1420" role="img" aria-label="Map to the wedding house">
-            <g className="lm-roads" fill="none" strokeLinejoin="round">
-              <g stroke="var(--paper-ink)" strokeWidth="54">
-                {ROADS.map((d, i) => (
-                  <path key={i} d={d} />
-                ))}
-                <circle cx="930" cy="668" r="76" />
-              </g>
-              <g stroke="var(--paper)" strokeWidth="40">
-                {ROADS.map((d, i) => (
-                  <path key={i} d={d} />
-                ))}
-                <circle cx="930" cy="668" r="76" />
-              </g>
+          <svg className="linemap" viewBox="0 0 580 540" role="img" aria-label="Map to the wedding house">
+            <g fill="none" stroke="var(--paper-line)" strokeWidth="50">
+              {ROADS.map((d) => <path key={d} d={d} />)}
             </g>
-            <g className="lm-marks" fill="var(--paper-ink)" stroke="none">
-              <rect x="378" y="448" width="74" height="36" transform="rotate(14 415 466)" />
-              <rect x="374" y="592" width="74" height="36" />
-              <rect x="606" y="1330" width="66" height="30" />
-              {/* pagoda */}
-              <g transform="translate(585 462)">
-                <path d="M-78 18H78V30H-78Z" />
-                <path d="M-62 18V-6H62V18Z" opacity=".9" />
-                <path d="M-84 -4L-46 -30H46L84 -4Z" />
-                <path d="M-54 -30L-24 -54H24L54 -30Z" />
-                <path d="M-4 -54L0 -84L4 -54Z" />
-                <path d="M-84 -4l-10 -16M84 -4l10 -16M-54 -30l-8 -14M54 -30l8 -14" stroke="var(--paper-ink)" strokeWidth="5" fill="none" />
-              </g>
-              {/* bridges */}
-              <path d="M630 588 Q668 560 712 590 L700 622 Q666 602 640 618Z" />
-              <path d="M728 336 Q700 380 728 424 L786 424 Q758 380 786 336Z" />
+            <g fill="none" stroke="var(--paper)" strokeWidth="45">
+              {ROADS.map((d) => <path key={d} d={d} />)}
             </g>
-            <g className="lm-arrows" fill="none" stroke="var(--paper-ink)" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round">
-              {ARROWS.map(([x, y, r], i) => (
-                <g key={i} transform={`translate(${x} ${y}) rotate(${r})`}>
-                  <path d="M-18 0H14M6 -8L16 0L6 8" />
-                </g>
-              ))}
+            <circle cx="285" cy="340" r="40" fill="var(--paper)" stroke="var(--paper-line)" strokeWidth="2.5" />
+            <circle cx="285" cy="340" r="17" fill="var(--paper-line)" />
+            <path className="lm-route" d={ROUTE} fill="none" stroke="var(--paper-ink)" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+            <circle cx="522" cy="340" r="10" fill="var(--paper-ink)" />
+            <Building x={218} y={194} />
+            <Building x={392} y={408} />
+            <g className="lm-compass" transform="translate(470 110)" fill="var(--paper-line)">
+              <circle r="30" fill="none" stroke="var(--paper-line)" strokeWidth="2.5" />
+              <path d="M0 -26L6 -6L26 0L6 6L0 26L-6 6L-26 0L-6 -6Z" />
+              <text y="-46" textAnchor="middle" dominantBaseline="central">{lang === "km" ? "ជើង" : "N"}</text>
             </g>
             <g className="lm-labels" fill="var(--paper-ink)">
-              {LABELS.map((item, i) => {
-                const text = lang === "km" ? item.km : item.en;
-                const fontSize = lang === "en" && item.es ? item.es : item.s;
-                const x = lang === "en" && item.ex ? item.ex : item.x;
-                const y = item.y;
-                const rot = item.r ? ` rotate(${item.r})` : "";
-                const isLatinClass = lang === "km" && !item.latin ? "lm-t" : "lm-t lm-t--latin";
-                const bandClass = item.band ? " lm-t--road" : "";
-                return (
-                  <text
-                    key={i}
-                    className={`${isLatinClass}${bandClass}`}
-                    x="0"
-                    y="0"
-                    fontSize={fontSize}
-                    textAnchor={item.a || "middle"}
-                    dominantBaseline="central"
-                    transform={`translate(${x} ${y})${rot}`}
-                  >
-                    {text}
-                  </text>
-                );
-              })}
+              {LABELS.map((item) => (
+                <text
+                  key={item.en}
+                  className={lang === "km" ? "lm-t" : "lm-t lm-t--latin"}
+                  fontSize={item.s}
+                  textAnchor="middle"
+                  dominantBaseline="central"
+                  transform={`translate(${item.x} ${item.y}) rotate(${item.r || 0})`}
+                >
+                  {item[lang]}
+                </text>
+              ))}
             </g>
-            <g className="lm-house" transform="translate(345 850)">
-              <circle className="lm-pulse" r="70" fill="none" stroke="var(--paper-line)" strokeWidth="5" />
-              <path d="M-44 -2L0 -44L44 -2V40H-44Z" fill="var(--paper-ink)" />
-              <path d="M-12 40V14H12V40Z" fill="var(--paper)" />
-              <path d="M-54 -2L0 -54L54 -2" fill="none" stroke="var(--paper-ink)" strokeWidth="8" />
-              <text x="-60" y="104" textAnchor="start" fill="var(--paper-ink)" className="lm-label">
-                {t.houseLabel}
-              </text>
+            <g className="lm-house" transform="translate(62 212)">
+              <circle className="lm-pulse" cy="-4" r="34" fill="none" stroke="var(--paper-line)" strokeWidth="3" />
+              <path d="M-24 -2L0 -26L24 -2V20H-24Z" fill="var(--paper-ink)" />
+              <path d="M-7 20V6H7V20Z" fill="var(--paper)" />
+              <text y="46" textAnchor="middle" fill="var(--paper-ink)" className="lm-label">{t.houseLabel}</text>
             </g>
           </svg>
         </div>
       </figure>
 
       {/* Host contact numbers */}
-      <div className="venue__contacts">
-        <div className="caps">{t.contactTitle}</div>
-        <div className="venue__tels" id="venue-tels">
-          {wedding.contacts.map((c, i) => (
-            <a key={i} className="btn tel" href={`tel:${c.tel}`}>
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1l-2.3 2.2Z" />
-              </svg>
-              <span>{c.label}</span>
-            </a>
-          ))}
+      {wedding.contacts.length > 0 && (
+        <div className="venue__contacts">
+          <div className="caps">{t.contactTitle}</div>
+          <div className="venue__tels" id="venue-tels">
+            {wedding.contacts.map((c, i) => (
+              <a key={i} className="btn tel" href={`tel:${c.tel}`}>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1l-2.3 2.2Z" />
+                </svg>
+                <span>{c.label}</span>
+              </a>
+            ))}
+          </div>
         </div>
-      </div>
+      )}
 
       <div className="venue__map">
         <iframe
@@ -273,12 +220,6 @@ export function Venue({ wedding, t, lang }) {
           <span>{t.addCalendar}</span>
         </button>
       </div>
-
-      {wedding.venue.note[lang] && (
-        <p className="venue__meta" style={{ marginTop: "1.4rem", fontSize: ".9rem" }}>
-          {wedding.venue.note[lang]}
-        </p>
-      )}
     </section>
   );
 }

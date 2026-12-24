@@ -37,3 +37,49 @@ export function smoothScrollTo(target, options = {}) {
     });
   }
 }
+
+/**
+ * When scrolling comes to rest near `el`, glides it to fill the screen.
+ * It settles once per visit, so scrolling away is never pulled back.
+ */
+export function settleOn(lenis, el, { zone = 0.35, wait = 120 } = {}) {
+  let armed = true;
+  let touching = false;
+  let timer = 0;
+
+  const settle = () => {
+    if (!armed || touching || lenis.isStopped) return;
+    const top = el.getBoundingClientRect().top;
+    if (Math.abs(top) > window.innerHeight * zone) return;
+    armed = false;
+    if (Math.abs(top) < 1) return;
+    lenis.scrollTo(el, {
+      duration: 0.9,
+      easing: (t) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2)
+    });
+  };
+
+  const queue = () => {
+    clearTimeout(timer);
+    timer = setTimeout(settle, wait);
+  };
+
+  const handleScroll = () => {
+    if (Math.abs(el.getBoundingClientRect().top) > window.innerHeight * zone) armed = true;
+    queue();
+  };
+  const handleTouch = (e) => {
+    touching = e.touches.length > 0;
+    if (!touching) queue();
+  };
+
+  const touchEvents = ["touchstart", "touchend", "touchcancel"];
+  const offScroll = lenis.on("scroll", handleScroll);
+  touchEvents.forEach((type) => window.addEventListener(type, handleTouch, { passive: true }));
+
+  return () => {
+    clearTimeout(timer);
+    offScroll();
+    touchEvents.forEach((type) => window.removeEventListener(type, handleTouch));
+  };
+}

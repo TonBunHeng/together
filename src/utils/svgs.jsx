@@ -6,12 +6,12 @@ export function SvgDefs() {
     <svg width="0" height="0" style={{ position: "absolute" }} aria-hidden="true">
       <defs>
         <linearGradient id="g-foil" x1="0" y1="0" x2="1" y2=".35" gradientUnits="objectBoundingBox">
-          <stop offset="0" stopColor="#9c7124" />
-          <stop offset=".25" stopColor="#d9b15a" />
-          <stop offset=".45" stopColor="#fbefc0" />
-          <stop offset=".62" stopColor="#d9b15a" />
-          <stop offset=".85" stopColor="#9c7124" />
-          <stop offset="1" stopColor="#d9b15a" />
+          <stop offset="0" stopColor="#a9781a" />
+          <stop offset=".25" stopColor="#e0ae35" />
+          <stop offset=".45" stopColor="#f8da7c" />
+          <stop offset=".62" stopColor="#e0ae35" />
+          <stop offset=".85" stopColor="#a9781a" />
+          <stop offset="1" stopColor="#e0ae35" />
         </linearGradient>
         <clipPath id="clip-scallop" clipPathUnits="objectBoundingBox">
           <path id="clip-scallop-path" d={getScallopPath(8, 10, 0.02)} />
@@ -162,10 +162,6 @@ function dd(e, t, n, r = 3) {
 }
 
 export function WaxSeal({ className = "e2__seal-svg" }) {
-  const [mw, mh] = kbachData.medallion.wh;
-  const size = 66;
-  const mr = size / mw;
-
   return (
     <svg viewBox="0 0 140 140" className={className} aria-hidden="true">
       <path
@@ -182,23 +178,28 @@ export function WaxSeal({ className = "e2__seal-svg" }) {
       <circle cx="70" cy="70" r="44" fill="none" stroke="#5e400f" strokeOpacity=".55" strokeWidth="1.4" />
       <circle cx="70" cy="70" r="39" fill="none" stroke="#f3dc9c" strokeOpacity=".35" strokeWidth=".8" strokeDasharray="1.6 3" />
       <g filter="url(#wax-press)" transform="translate(70 70)" className="wax-crest">
-        <g
-          transform={`translate(${-size / 2} ${-(mh * mr) / 2}) scale(${mr})`}
-          dangerouslySetInnerHTML={{ __html: kbachData.medallion.g }}
-        />
+        {[-13, 13].map((x) => (
+          <path
+            key={x}
+            d="M0 23 C-18 10 -24 1 -24 -8 C-24 -17 -17 -22 -11 -22 C-5 -22 -2 -19 0 -14 C2 -19 5 -22 11 -22 C17 -22 24 -17 24 -8 C24 1 18 10 0 23 Z"
+            transform={`translate(${x} 2) rotate(${x}) scale(.72)`}
+            fill="none"
+            stroke="#8a5f17"
+            strokeWidth="5"
+            strokeLinejoin="round"
+          />
+        ))}
       </g>
     </svg>
   );
 }
 
-export function Lockup({ groom = "រស្មី", bride = "ភក្ដី", crest = true, className = "" }) {
-  const groomName = groom || "រស្មី";
-  const brideName = bride || "ភក្ដី";
+export function Lockup({ groom, bride, crest = true, className = "" }) {
   const [cw, ch] = kbachData.crest.wh;
   const n = 220 / cw;
 
   return (
-    <div className={`lockup ${className}`} role="img" aria-label={`${groomName} & ${brideName}`}>
+    <div className={`lockup ${className}`} role="img" aria-label={`${groom} & ${bride}`}>
       <svg className="lk-orn" viewBox="0 0 600 470" aria-hidden="true">
         {crest && (
           <g className="lk-crest" transform="translate(300 60) scale(.5)">
@@ -221,8 +222,8 @@ export function Lockup({ groom = "រស្មី", bride = "ភក្ដី", c
           d="M266 316 C259 304 244 308 246 321 C248 332 266 341 266 348 C266 341 284 332 286 321 C288 308 273 304 266 316 Z"
         />
       </svg>
-      <span className="lk-name lk-groom" aria-hidden="true">{groomName}</span>
-      <span className="lk-name lk-bride" aria-hidden="true">{brideName}</span>
+      <span className="lk-name lk-groom" aria-hidden="true">{groom}</span>
+      <span className="lk-name lk-bride" aria-hidden="true">{bride}</span>
       <div className="lk-butterfly" aria-hidden="true">
         <Butterfly className="is-resting" />
       </div>
@@ -297,21 +298,11 @@ export function VenuePin({ className = "venue__pin" }) {
   );
 }
 
-export function FloatingLotus() {
+export function FloatingHeart() {
   return `
-    <svg viewBox="0 0 70 70" aria-hidden="true">
-      <defs>
-        <radialGradient id="kflame" cx=".5" cy=".7" r=".6">
-          <stop offset="0" stop-color="#fff6d8"/>
-          <stop offset=".5" stop-color="#ffb65c"/>
-          <stop offset="1" stop-color="#ff7a2a" stop-opacity="0"/>
-        </radialGradient>
-      </defs>
-      <circle cx="35" cy="22" r="16" fill="url(#kflame)" opacity=".5"/>
-      <path d="M8 50 Q35 64 62 50 L58 44 Q35 54 12 44 Z" fill="#4f5a26" stroke="url(#g-foil)" stroke-width=".8"/>
-      <path d="M35 46 C28 40 26 32 30 26 C33 32 34 38 35 46 Z M35 46 C42 40 44 32 40 26 C37 32 36 38 35 46 Z M35 46 C24 46 18 40 18 34 C26 36 31 40 35 46 Z M35 46 C46 46 52 40 52 34 C44 36 39 40 35 46 Z" fill="#c72c6a" stroke="#f3a6c3" stroke-width=".5"/>
-      <rect x="33.6" y="22" width="2.8" height="14" rx="1" fill="#f5efdd"/>
-      <path d="M35 13 C37.5 16 37.5 19 35 21.5 C32.5 19 32.5 16 35 13 Z" fill="url(#kflame)"/>
+    <svg viewBox="-60 -60 120 120" aria-hidden="true">
+      <path d="M0 50 C-40 22 -54 2 -54 -18 C-54 -38 -38 -50 -24 -50 C-12 -50 -3 -43 0 -32 C3 -43 12 -50 24 -50 C38 -50 54 -38 54 -18 C54 2 40 22 0 50 Z" fill="#c2342c" stroke="#ffe08a" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M-36 -22 C-34 -32 -28 -36 -20 -36" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="5" stroke-linecap="round"/>
     </svg>
   `;
 }
